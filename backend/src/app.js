@@ -1,0 +1,23 @@
+import http from 'node:http';
+import { createRouter } from './http/router.js';
+
+// Builds the router with every route. Feature routes (wallets, transfers, admin...)
+// are added here as they are built, each in its own module.
+export function createApp({ db }) {
+  const router = createRouter();
+
+  // Read-only health check. Also used by the local-check skill.
+  router.add('GET', '/health', () => {
+    db.prepare('SELECT 1').get();
+    return { status: 200, body: { status: 'ok' } };
+  });
+
+  return router;
+}
+
+export function createServer({ db }) {
+  const router = createApp({ db });
+  return http.createServer((req, res) => {
+    router.handle(req, res);
+  });
+}
