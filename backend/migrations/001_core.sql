@@ -2,23 +2,23 @@
 -- All money is stored as INTEGER minor units (paise or cents). Never floats.
 
 CREATE TABLE users (
-  id         INTEGER PRIMARY KEY AUTOINCREMENT,
-  name       TEXT NOT NULL CHECK (length(trim(name)) > 0),
-  email      TEXT NOT NULL UNIQUE,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL CHECK(length(trim(name)) > 0),
+  email TEXT NOT NULL UNIQUE,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
--- One wallet per user and currency.
--- kind 'system' wallets (for example the funding wallet) may go negative;
--- kind 'user' wallets can never go below zero.
+-- constraints:
+-- 1. A user can have at most one wallet per currency (UNIQUE on user_id, currency).
+-- 2. A system wallet can have a negative balance, but user wallets cannot (kind attribute differs between them).
 CREATE TABLE wallets (
-  id             INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id        INTEGER NOT NULL REFERENCES users (id),
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users (id),
   account_number TEXT NOT NULL UNIQUE,
-  currency       TEXT NOT NULL CHECK (length(currency) = 3 AND currency = upper(currency)),
-  kind           TEXT NOT NULL DEFAULT 'user' CHECK (kind IN ('user', 'system')),
-  balance_minor  INTEGER NOT NULL DEFAULT 0,
-  created_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  currency TEXT NOT NULL CHECK (length(currency) = 3 AND currency = upper(currency)),
+  kind TEXT NOT NULL DEFAULT 'user' CHECK (kind IN ('user', 'system')),
+  balance_minor INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   UNIQUE (user_id, currency),
   CHECK (kind = 'system' OR balance_minor >= 0)
 );
@@ -26,35 +26,35 @@ CREATE TABLE wallets (
 -- One row per money movement. A reversal points at the transaction it reverses,
 -- and a transaction can be reversed at most once (UNIQUE on reverses_id).
 CREATE TABLE transactions (
-  id          INTEGER PRIMARY KEY AUTOINCREMENT,
-  type        TEXT NOT NULL CHECK (type IN ('transfer', 'reversal', 'initial_funding')),
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  type TEXT NOT NULL CHECK (type IN ('transfer', 'reversal', 'initial_funding')),
   reverses_id INTEGER UNIQUE REFERENCES transactions (id),
-  note        TEXT,
-  created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  note TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   CHECK ((type = 'reversal') = (reverses_id IS NOT NULL))
 );
 
 -- The double-entry ledger. Append-only (see the triggers below).
 CREATE TABLE ledger_entries (
-  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
   transaction_id INTEGER NOT NULL REFERENCES transactions (id),
-  wallet_id      INTEGER NOT NULL REFERENCES wallets (id),
-  direction      TEXT NOT NULL CHECK (direction IN ('DEBIT', 'CREDIT')),
-  amount_minor   INTEGER NOT NULL CHECK (amount_minor > 0),
-  created_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+  wallet_id INTEGER NOT NULL REFERENCES wallets (id),
+  direction TEXT NOT NULL CHECK (direction IN ('DEBIT', 'CREDIT')),
+  amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
-CREATE INDEX idx_ledger_entries_wallet      ON ledger_entries (wallet_id, id);
+CREATE INDEX idx_ledger_entries_wallet ON ledger_entries (wallet_id, id);
 CREATE INDEX idx_ledger_entries_transaction ON ledger_entries (transaction_id);
 
 -- Remembers the result of each transfer request so a retry returns the same result.
 CREATE TABLE idempotency_keys (
-  key           TEXT PRIMARY KEY,
-  request_hash  TEXT NOT NULL,
-  status        TEXT NOT NULL DEFAULT 'in_progress' CHECK (status IN ('in_progress', 'completed')),
+  key TEXT PRIMARY KEY,
+  request_hash TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'in_progress' CHECK (status IN ('in_progress', 'completed')),
   response_code INTEGER,
   response_body TEXT,
-  created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
 -- FR-4: ledger entries and transactions can never be changed or removed.

@@ -1,8 +1,9 @@
 import { HttpError, errorBody } from './errors.js';
 
-const MAX_BODY_BYTES = 1024 * 1024; // 1 MB
-const BODY_METHODS = new Set(['POST', 'PUT', 'PATCH']);
+const MAX_BODY_BYTES = 1024 * 1024; // Maximum request body size of 1MB
+const BODY_METHODS = new Set(['POST', 'PUT', 'PATCH']); // HTTP methods for which the server should read a request body.
 
+// Converts a JS object to JSON and sends it as an HTTP response with the given status code.
 function sendJson(res, status, body) {
   const payload = JSON.stringify(body);
   res.writeHead(status, {
@@ -16,24 +17,27 @@ function sendJson(res, status, body) {
 async function readJsonBody(req) {
   const chunks = [];
   let size = 0;
-  for await (const chunk of req) {
+  // Reads the incoming request body in chunks
+  for await (const chunk of req){
     size += chunk.length;
     if (size > MAX_BODY_BYTES) {
+      // throws payload too large error if body size exceeds MAX_BODY_BYTES.
       throw new HttpError(413, 'PAYLOAD_TOO_LARGE', 'Request body is too large');
     }
     chunks.push(chunk);
   }
-  if (size === 0) return undefined;
-  try {
+  if(size === 0) return undefined;
+  try{
+    // Combines the chunks and parses them as JSON.
     return JSON.parse(Buffer.concat(chunks).toString('utf8'));
-  } catch {
+  }
+  catch{
     throw new HttpError(400, 'INVALID_JSON', 'Request body is not valid JSON');
   }
 }
 
-// A tiny router: router.add('GET', '/wallets/:id', handler).
-// A handler receives { params, query, body, headers } and returns { status, body }.
-// Throw HttpError from a handler to return an error response.
+// Creates a custom router to manage HTTP routes without using an external routing library like Express.
+// Maintains a routes array that stores registered routes, their HTTP methods, URL patterns and handler functions.
 export function createRouter() {
   const routes = [];
 
@@ -62,7 +66,7 @@ export function createRouter() {
   }
 
   async function handle(req, res) {
-    try {
+    try{
       const url = new URL(req.url, 'http://localhost');
       const matched = match(req.method, url.pathname);
       if (!matched) {
@@ -85,6 +89,5 @@ export function createRouter() {
       }
     }
   }
-
   return { add, handle };
 }

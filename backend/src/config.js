@@ -7,8 +7,8 @@ const backendRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const MIGRATIONS_DIR = path.join(backendRoot, 'migrations');
 
 // Reads settings from environment variables, with safe defaults for local work.
-//   PORT     port the API listens on (default 3000)
-//   DB_PATH  SQLite file path (default backend/data/ledger.db)
+// PORT the API listens on (default 3000)
+// DB_PATH SQLite file path (default backend/data/ledger.db)
 export function loadConfig(env = process.env) {
   const port = Number(env.PORT ?? 3000);
   if (!Number.isInteger(port) || port < 0 || port > 65535) {

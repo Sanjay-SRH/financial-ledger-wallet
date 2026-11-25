@@ -1,6 +1,7 @@
 // Every failure is returned in one shape:
 //   { "error": { "code": "INSUFFICIENT_FUNDS", "message": "..." } }
 
+// Defining a custom error class for analyzing errors in a consistent format.
 export class HttpError extends Error {
   constructor(status, code, message) {
     super(message);

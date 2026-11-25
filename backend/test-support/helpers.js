@@ -8,7 +8,6 @@ export function createTestDb() {
   migrate(db, MIGRATIONS_DIR);
   return db;
 }
-
 // Small insert helpers so tests stay short.
 export function insertUser(db, email = 'alice@example.com', name = 'Alice') {
   return db.prepare('INSERT INTO users (name, email) VALUES (?, ?)').run(name, email).lastInsertRowid;
