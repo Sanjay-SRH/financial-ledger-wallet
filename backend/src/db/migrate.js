@@ -7,7 +7,7 @@ import path from 'node:path';
 export function migrate(db, migrationsDir) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS schema_migrations (
-      name       TEXT PRIMARY KEY,
+      name TEXT PRIMARY KEY,
       applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
     )
   `);

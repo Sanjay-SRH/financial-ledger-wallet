@@ -15,6 +15,7 @@ async function start(server) {
   };
 }
 
+// Testing whether the /health endpoint returns a 200 OK status with the expected JSON response.
 test('GET /health returns ok', async () => {
   const { url, close } = await start(createServer({ db: createTestDb() }));
   try {
@@ -26,6 +27,7 @@ test('GET /health returns ok', async () => {
   }
 });
 
+// Testing whether unknown routes return a 404 status with the standard error format.
 test('unknown routes return a 404 in the standard error format', async () => {
   const { url, close } = await start(createServer({ db: createTestDb() }));
   try {
@@ -39,6 +41,8 @@ test('unknown routes return a 404 in the standard error format', async () => {
   }
 });
 
+// Testing whether invalid JSON, route parameters,
+// and thrown errors are handled correctly and return the standard error format.
 test('invalid JSON, route params and thrown errors use the standard error format', async () => {
   const router = createApp({ db: createTestDb() });
   router.add('POST', '/echo/:id', ({ params, body }) => ({ status: 201, body: { id: params.id, body } }));
@@ -53,7 +57,7 @@ test('invalid JSON, route params and thrown errors use the standard error format
   // Silence the expected server-side log line for the crash route.
   const originalError = console.error;
   console.error = () => {};
-  try {
+  try{
     const ok = await fetch(`${url}/echo/42`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -75,7 +79,8 @@ test('invalid JSON, route params and thrown errors use the standard error format
     const crashBody = await crash.json();
     assert.equal(crashBody.error.code, 'INTERNAL_ERROR');
     assert.ok(!JSON.stringify(crashBody).includes('secret internal detail'));
-  } finally {
+  }
+  finally {
     console.error = originalError;
     await close();
   }
