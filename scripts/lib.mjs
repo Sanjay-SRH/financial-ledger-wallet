@@ -53,8 +53,8 @@ export function parseFrontmatter(text) {
 
 export function finish(title, problems, okmessage) {
     if(problems.length) {
-        console.error('\n${title}: ${problems.length} problem(s)\n');
-        for(const p of problems) console.error(' x ${p}');
+        console.error(`\n${title}: ${problems.length} problem(s)\n`);
+        for(const p of problems) console.error(` x ${p}`);
         console.error('');
         process.exit(1);
     }
