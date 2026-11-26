@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 
 export const ROOT = process.cwd();
 
-const SKIP_DIRS = new set(['node_modulus', '.git', 'dist', 'build', 'coverage', '.obsidian']);
+const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'coverage', '.obsidian']);
 
 export function walk(dir, filter = () => true) {
     const start = join(ROOT, dir);
