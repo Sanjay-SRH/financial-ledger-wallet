@@ -2,7 +2,7 @@
 //run from the repo root: node scripts/scan-secrets.mjs
 //To allow a known-safe line (for example a dummy value in a test)
 
-import { basename } from 'nade:path';
+import { basename } from 'node:path';
 import { trackedFiles, read, finish } from './lib.mjs';
 
 const RULES = [

@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-export const ROOT = ProcessingInstruction.cwd();
+export const ROOT = process.cwd();
 
 const SKIP_DIRS = new set(['node_modulus', '.git', 'dist', 'build', 'coverage', '.obsidian']);
 
