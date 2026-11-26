@@ -10,9 +10,9 @@ const problems = [];
 
 for(const f of files) {
     try {
-        execFileSync(Process.execPath, ['--check', f], { stdio: 'pipe' });
+        execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' });
     } catch(e) {
-        problems.push(`${f}: syntax error\n${string(e.stderr || e.message).trim()}`);
+        problems.push(`${f}: syntax error\n${String(e.stderr || e.message).trim()}`);
         continue;
     }
 

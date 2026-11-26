@@ -1,5 +1,5 @@
 //validate every agent skill. A skill is a folder containing SKILL.md
-//Run from the repo root: node/scripts/check-skills.mjs
+//Run from the repo root: node scripts/check-skills.mjs
 
 import { dirname, basename } from 'node:path';
 import { walk, read, parseFrontmatter, finish } from './lib.mjs';
@@ -21,7 +21,7 @@ for(const file of skills) {
     if(!description) problems.push(`${file}: frontmatter needs a "description"`);
     else if (description.length < 20) problems.push(`${file}: description is too short to tell an agent when to use the skill`);
     if(fm.body.trim().length < 50) problems.push(`${file}: the bodyis empty, add the steps the agent should follow`);
-    if(!/\[\[^\]]+\]\]|brain \//.test(fm.body)) problems.push(`${file}: cite at least one brain note, for example [[nate-name]]`); 
+    if(!/\[\[[^\]]+\]\]|brain\//.test(fm.body)) problems.push(`${file}: cite at least one brain note, for example [[nate-name]]`); 
 }
 
-finish('skills', problems, skills.length ? `${skills.length} skill(s) valid.` : 'No SKILL.md files yet.' );
+finish('Skills', problems, skills.length ? `${skills.length} skill(s) valid.` : 'No SKILL.md files yet.' );
