@@ -7,7 +7,7 @@ import { walk, read, parseFrontmatter, finish } from './lib.mjs';
 const skills = walk('.', (f) => basename(f) === 'SKILL.md');
 const problems = [];
 
-for(const file of Skills) {
+for(const file of skills) {
     const fm = parseFrontmatter(read(file));
     if(!fm) {
         problems.push('${file}: missing frontmatter (--- name and description ---) at the top');

@@ -56,7 +56,7 @@ export function finish(title, problems, okmessage) {
         console.error('\n${title}: ${problems.length} problem(s)\n');
         for(const p of problems) console.error(' x ${p}');
         console.error('');
-        Process.exit(1);
+        process.exit(1);
     }
-    console.log('${title}: OK. ${okMessage}');
+    console.log(`${title}: OK. ${okMessage}`);
 }
