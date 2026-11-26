@@ -4,7 +4,7 @@ Entry point for the team's knowledge base. Notes are organised with PARA and lin
 
 ## Where things live
 
-- `index/` unsorted new notes, waiting to be refined
+- `inbox/` unsorted new notes, waiting to be refined
 - `projects/` active work with a deadline (stage plans, stage review notes)
 - `areas/` ongoing responsibilities (testing, security, documentation)
 - `resources/` reference material and research notes
@@ -12,8 +12,8 @@ Entry point for the team's knowledge base. Notes are organised with PARA and lin
 
 ## Start here 
 
-- [[log]] records every input, refine and query run
-- [[note-template]] is the templeate for every new note
+- [[log]] records every ingest, refine and query run
+- [[note-template]] is the template for every new note
 
 ## Note types
 
