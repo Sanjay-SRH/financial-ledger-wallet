@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (lint and tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Lint
+        run: node scripts/lint.mjs
+
+      - name: Install backend dependencies
+        if: ${{ hashFiles('backend/package-lock.json') != '' }}
+        working-directory: backend
+        run: npm ci
+
+      - name: Run backend tests
+        if: ${{ hashFiles('backend/package-lock.json') != '' }}
+        working-directory: backend
+        run: npm test
+
+      - name: Backend not present yet
+        if: ${{ hashFiles('backend/package-lock.json') == '' }}
+        run: echo "::notice::No backend/package-lock.json yet,
+
+  repo-checks:
+    name: Skills and brain validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate SKILL.md files
+        run: node scripts/check-skills.mjs
+
+      - name: Validate brain notes
+        run: node scripts/check-brain.mjs
+
+  secrect-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Scan tracked files for secrets
+        run: node scripts/scan-secrets.mjs
