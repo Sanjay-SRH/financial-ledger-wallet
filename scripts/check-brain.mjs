@@ -37,18 +37,18 @@ for(const file of notes) {
     const text = read(file);
     const fm = parseFrontmatter(text);
     if(!fm) {
-        problems.push('${file}: missing frontmatter, copy brain/resources/note-template.md');
+        problems.push(`${file}: missing frontmatter, copy brain/resources/note-template.md`);
         continue;
     }
     for(const key of ['title', 'type', 'author', 'date', 'status']) {
-        if(!fm.data[key]) problems.push('${file}: frontmatter need "${key}"');
+        if(!fm.data[key]) problems.push(`${file}: frontmatter need "${key}"`);
     }
-    if(fm.data.type && !TYPES.includes(fm.data.type)) problems.push('${file}: type "${fm.data.type}" must be one of ${TYPES.join(', ')}');
-    if(fm.data.status && !TYPES.includes(fm.data.type)) problems.push('${file}: status "${fm.data.status}" must be one of ${STATUSES.join(', ')}');
-    if(fm.data.date && !/^\d{4}- \d{2}-\d{2}$/.test(fm.data.date)) problems.push('${file}: date must be look like 2026-11-15');
-    if(fm.data.author && !/^Member [1-4]$/.test(fm.data.author)) problems.push('${file}: author must be "Member 1" to "Member 4"');
-    if(!/^## Summary\s*$/m.test(fm.body)) problems.push('${file}: needs a Summary" section');
-    if(!/\[\[[^\]]+\]\]/.test(fm.body)) problems.push('${file}: link to at least one other note with [[wikilink]]');
+    if(fm.data.type && !TYPES.includes(fm.data.type)) problems.push(`${file}: type "${fm.data.type}" must be one of ${TYPES.join(', ')}`);
+    if(fm.data.status && !TYPES.includes(fm.data.type)) problems.push(`${file}: status "${fm.data.status}" must be one of ${STATUSES.join(', ')}`);
+    if(fm.data.date && !/^\d{4}- \d{2}-\d{2}$/.test(fm.data.date)) problems.push(`${file}: date must be look like 2026-11-15`);
+    if(fm.data.author && !/^Member [1-4]$/.test(fm.data.author)) problems.push(`${file}: author must be "Member 1" to "Member 4"`);
+    if(!/^## Summary\s*$/m.test(fm.body)) problems.push(`${file}: needs a Summary" section`);
+    if(!/\[\[[^\]]+\]\]/.test(fm.body)) problems.push(`${file}: link to at least one other note with [[wikilink]]`);
 }
 
-finish('Brain', problems, '${notes, length} note(s) and ${all.length - notes.length} index/log/template file(s) checked');
+finish('Brain', problems, `${notes, length} note(s) and ${all.length - notes.length} index/log/template file(s) checked`);

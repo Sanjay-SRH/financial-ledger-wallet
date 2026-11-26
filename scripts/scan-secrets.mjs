@@ -38,4 +38,4 @@ for(const file of trackedFiles()) {
     });
 }
 
-finish('Secret scan', problems, '${scanned} file(s) scanned' );
+finish('Secret scan', problems, `${scanned} file(s) scanned`);

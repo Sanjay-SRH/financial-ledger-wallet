@@ -12,7 +12,7 @@ for(const f of files) {
     try {
         execFileSync(Process.execPath, ['--check', f], { stdio: 'pipe' });
     } catch(e) {
-        problems.push('${f}: syntax error\n${string(e.stderr || e.message).trim()}');
+        problems.push(`${f}: syntax error\n${string(e.stderr || e.message).trim()}`);
         continue;
     }
 
@@ -31,4 +31,4 @@ for(const f of files) {
     });
 }
 
-finish('Lint', problems, '${files.length} Javascript file(s) checked');
+finish('Lint', problems, `${files.length} Javascript file(s) checked`);
