@@ -44,10 +44,10 @@ for(const file of notes) {
         if(!fm.data[key]) problems.push(`${file}: frontmatter needs "${key}"`);
     }
     if(fm.data.type && !TYPES.includes(fm.data.type)) problems.push(`${file}: type "${fm.data.type}" must be one of ${TYPES.join(', ')}`);
-    if(fm.data.status && !STATUSES.includes(fm.data.type)) problems.push(`${file}: status "${fm.data.status}" must be one of ${STATUSES.join(', ')}`);
+    if(fm.data.status && !STATUSES.includes(fm.data.status)) problems.push(`${file}: status "${fm.data.status}" must be one of ${STATUSES.join(', ')}`);
     if(fm.data.date && !/^\d{4}-\d{2}-\d{2}$/.test(fm.data.date)) problems.push(`${file}: date must be look like 2026-11-15`);
     if(fm.data.author && !/^Member [1-4]$/.test(fm.data.author)) problems.push(`${file}: author must be "Member 1" to "Member 4"`);
-    if(!/^"## Summary\s*$/m.test(fm.body)) problems.push(`${file}: needs a Summary" section`);
+    if(!/^## Summary\s*$/m.test(fm.body)) problems.push(`${file}: needs a Summary" section`);
     if(!/\[\[[^\]]+\]\]/.test(fm.body)) problems.push(`${file}: link to at least one other note with [[wikilinks]]`);
 }
 

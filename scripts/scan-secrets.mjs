@@ -6,7 +6,7 @@ import { basename } from 'node:path';
 import { trackedFiles, read, finish } from './lib.mjs';
 
 const RULES = [
-    ['private key', /-----BEGIN (?:RSA |EC  |DSA |OPENSSH |PGP )?PRIVATE KEY-----/],
+    ['private key', /-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----/],
     ['AWS access key id', /\bAKIA[0-9A-Z]{16}\b/],
     ['GitHub token', /\bgh[pousr]_[A-Za-z0-9]{36,}\b/],
     ['Slack token', /\bxox[abprs]-[A-Za-z0-9-]{10,}\b/],
