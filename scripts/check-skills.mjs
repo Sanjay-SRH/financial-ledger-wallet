@@ -24,4 +24,4 @@ for(const file of skills) {
     if(!/\[\[^\]]+\]\]|brain \//.test(fm.body)) problems.push(`${file}: cite at least one brain note, for example [[nate-name]]`); 
 }
 
-finish('skills', problems, skills.length ? `${skills.length} skill(s) valid.' : 'No SKILL.md files yet.`);
+finish('skills', problems, skills.length ? `${skills.length} skill(s) valid.` : 'No SKILL.md files yet.' );
