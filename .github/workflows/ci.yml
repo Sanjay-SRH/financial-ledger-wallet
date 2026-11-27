@@ -38,7 +38,36 @@ jobs:
 
       - name: Backend not present yet
         if: ${{ hashFiles('backend/package-lock.json') == '' }}
-        run: echo "::notice::No backend/package-lock.json yet,
+        run: echo "::notice::No backend/package-lock.json yet, backend tests skipped."
+
+  frontend:
+    name: Frontend (build and tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install frontend dependencies
+        if: ${{ hashFiles('frontend/package-lock.json') != '' }}
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run frontend tests
+        if: ${{ hashFiles('frontend/package-lock.json') != '' }}
+        working-directory: frontend
+        run: npm test
+
+      - name: Build frontend
+        if: ${{ hashFiles('frontend/package-lock.json') != '' }}
+        working-directory: frontend
+        run: npm run build
+
+      - name: Frontend not present yet
+        if: ${{ hashFiles('frontend/package-lock.json') == '' }}
+        run: echo "::notice::No frontend/package-lock.json yet, frontend checks skipped."
 
   repo-checks:
     name: Skills and brain validation
@@ -56,7 +85,7 @@ jobs:
       - name: Validate brain notes
         run: node scripts/check-brain.mjs
 
-  secrect-scan:
+  secret-scan:
     name: Secret scan
     runs-on: ubuntu-latest
     steps:
