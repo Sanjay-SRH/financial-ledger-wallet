@@ -16,3 +16,5 @@ An ADR records one important decision: what we chose, why, and what we gave up. 
 | --- | --- | --- | --- |
 | [0001](0001-idempotent-transfers-with-request-hash.md) | Idempotent transfers with a stored request hash | Accepted | FR-2, TQ-1, TQ-4 |
 | [0002](0002-serialise-transfers-with-begin-immediate.md) | Serialise transfers with BEGIN IMMEDIATE in WAL mode | Accepted | FR-3, NFR-4, NFR-5, TQ-2, TQ-4 |
+| [0003](0003-reversal-transactions.md) | Correct mistakes with reversal transactions | Accepted | FR-4, FR-9, NFR-9 |
+| [0004](0004-traceability-matrix-in-the-repo.md) | Keep the traceability matrix in the repo | Accepted | PR-3 |

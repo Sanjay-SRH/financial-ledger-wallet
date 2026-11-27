@@ -11,3 +11,4 @@ Every ingest, refine and query run is recorded here, newest at the bottom.
 | 2026-11-27 | Siddharth | Added research note on idempotency keys | [[idempotency-keys]] |
 | 2026-11-27 | Siddharth | Added research note on SQLite WAL and write locking | [[sqlite-wal-and-write-locking]] |
 | 2026-11-27 | Siddharth | Added research note on testing concurrent transfers | [[testing-concurrent-transfers]] |
+| 2026-11-27 | Aakash | Added research note on requirements traceability | [[requirements-traceability]] |
