@@ -8,3 +8,6 @@ Every ingest, refine and query run is recorded here, newest at the bottom.
 | 2026-11-26 | Aakash | Added research note on double-entry bookkeeping | [[double-entry-bookkeeping]] |
 | 2026-11-26 | Aakash | Added research note on integer minor units | [[integer-minor-units]] |
 | 2026-11-26 | Aakash | Added research note on the immutable ledger and reversals | [[immutable-ledger-and-reversals]] |
+| 2026-11-27 | Siddharth | Added research note on idempotency keys | [[idempotency-keys]] |
+| 2026-11-27 | Siddharth | Added research note on SQLite WAL and write locking | [[sqlite-wal-and-write-locking]] |
+| 2026-11-27 | Siddharth | Added research note on testing concurrent transfers | [[testing-concurrent-transfers]] |
