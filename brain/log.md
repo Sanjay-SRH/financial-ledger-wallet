@@ -13,3 +13,6 @@ Every ingest, refine and query run is recorded here, newest at the bottom.
 | 2026-11-27 | Siddharth | Added research note on testing concurrent transfers | [[testing-concurrent-transfers]] |
 | 2026-11-27 | Aakash | Added research note on requirements traceability | [[requirements-traceability]] |
 | 2026-11-28 | Sanjay Kumar | Added Stage 1 review note | [[stage-1-review]] |
+| 2026-11-28 | Sanjay Kumar | Added research note on wallet and account design | [[wallet-and-account-design]] |
+| 2026-11-28 | Sanjay Kumar | Added research note on SQL migrations | [[sql-migrations]] |
+| 2026-11-28 | Sanjay Kumar | Added research note on input validation | [[input-validation]] |
