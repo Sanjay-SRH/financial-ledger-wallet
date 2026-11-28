@@ -16,3 +16,6 @@ Every ingest, refine and query run is recorded here, newest at the bottom.
 | 2026-11-28 | Sanjay Kumar | Added research note on wallet and account design | [[wallet-and-account-design]] |
 | 2026-11-28 | Sanjay Kumar | Added research note on SQL migrations | [[sql-migrations]] |
 | 2026-11-28 | Sanjay Kumar | Added research note on input validation | [[input-validation]] |
+| 2026-11-28 | Alekhya | Added research note on password hashing | [[password-hashing]] |
+| 2026-11-28 | Alekhya | Added research note on session management | [[session-management]] |
+| 2026-11-28 | Alekhya | Added research note on in-app notifications | [[in-app-notifications]] |
