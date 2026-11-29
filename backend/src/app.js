@@ -1,5 +1,6 @@
 import http from 'node:http';
 import { createRouter } from './http/router.js';
+import { registerAuthRoutes } from './routes/auth.js';
 import { registerUserRoutes } from './routes/users.js';
 import { registerWalletRoutes } from './routes/wallets.js';
 
@@ -14,6 +15,7 @@ export function createApp({ db }) {
     return { status: 200, body: { status: 'ok' } };
   });
 
+  registerAuthRoutes(router, db);
   registerUserRoutes(router, db);
   registerWalletRoutes(router, db);
 
