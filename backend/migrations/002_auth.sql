@@ -11,14 +11,14 @@ ALTER TABLE users ADD COLUMN two_factor_enabled INTEGER NOT NULL DEFAULT 0 CHECK
 -- FR-7.1 to FR-7.3. A request starts PENDING and ends APPROVED, DENIED or EXPIRED.
 -- poll_token_hash lets only the browser that logged in collect the session.
 CREATE TABLE login_requests (
-  id              INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id         INTEGER NOT NULL REFERENCES users (id),
-  status          TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'APPROVED', 'DENIED', 'EXPIRED')),
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users (id),
+  status TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'APPROVED', 'DENIED', 'EXPIRED')),
   poll_token_hash TEXT NOT NULL,
-  session_issued  INTEGER NOT NULL DEFAULT 0 CHECK (session_issued IN (0, 1)),
-  created_at      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  expires_at      TEXT NOT NULL,
-  decided_at      TEXT
+  session_issued INTEGER NOT NULL DEFAULT 0 CHECK (session_issued IN (0, 1)),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  expires_at TEXT NOT NULL,
+  decided_at TEXT
 );
 
 CREATE INDEX idx_login_requests_user ON login_requests (user_id, status);
@@ -26,7 +26,7 @@ CREATE INDEX idx_login_requests_user ON login_requests (user_id, status);
 -- Only a hash of the session token is stored, so a leaked database hands out no working sessions.
 CREATE TABLE sessions (
   token_hash TEXT PRIMARY KEY,
-  user_id    INTEGER NOT NULL REFERENCES users (id),
+  user_id INTEGER NOT NULL REFERENCES users (id),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   expires_at TEXT NOT NULL
 );
@@ -36,12 +36,12 @@ CREATE INDEX idx_sessions_user ON sessions (user_id);
 -- FR-7.4, FR-9.3, FR-9.5. Append-only, like the ledger. subject is what was attempted
 -- (for a failed login: the account number typed), never a password.
 CREATE TABLE audit_log (
-  id            INTEGER PRIMARY KEY AUTOINCREMENT,
-  event         TEXT NOT NULL,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  event TEXT NOT NULL,
   actor_user_id INTEGER REFERENCES users (id),
-  subject       TEXT,
-  detail        TEXT,
-  created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+  subject TEXT,
+  detail TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
 CREATE INDEX idx_audit_log_event ON audit_log (event, subject, id);
@@ -58,11 +58,11 @@ END;
 
 -- FR-7.2 now, FR-10 later. A notification never contains a password, a hash or a token (FR-10.3).
 CREATE TABLE notifications (
-  id         INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id    INTEGER NOT NULL REFERENCES users (id),
-  kind       TEXT NOT NULL,
-  message    TEXT NOT NULL,
-  read_at    TEXT,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users (id),
+  kind TEXT NOT NULL,
+  message TEXT NOT NULL,
+  read_at TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
