@@ -1,5 +1,5 @@
 import { HttpError } from '../http/errors.js';
-import { parseEmail, parseId, parseLimit, parseText, requireObject } from '../http/validates.js';
+import { parseEmail, parseId, parseLimit, parseText, requireObject } from '../http/validate.js';
 import { createUser, getUser, listUsers } from '../services/users.js';
 
 export function registerUserRoutes(router, db) {
