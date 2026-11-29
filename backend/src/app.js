@@ -1,5 +1,7 @@
 import http from 'node:http';
 import { createRouter } from './http/router.js';
+import { registerUserRoutes } from './routes/users.js';
+import { registerWalletRoutes } from './routes/wallets.js';
 
 // Builds the router with every route. Feature routes (wallets, transfers, admin...)
 // are added here as they are built, each in its own module.
@@ -11,6 +13,9 @@ export function createApp({ db }) {
     db.prepare('SELECT 1').get();
     return { status: 200, body: { status: 'ok' } };
   });
+
+  registerUserRoutes(router, db);
+  registerWalletRoutes(router, db);
 
   return router;
 }
