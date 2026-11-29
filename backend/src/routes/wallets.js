@@ -19,7 +19,7 @@ export function registerWalletRoutes(router, db) {
     });
 
     router.add('GET', '/wallets', ({ query }) => {
-        const limit = parselimit(query, { fallback: 100, max: 500 });
+        const limit = parseLimit(query, { fallback: 100, max: 500 });
         const userId = parseOptionalId(query, 'user_id');
         return { status: 200, body: { wallets: listWallets(db, { userId, limit }) } };
     });

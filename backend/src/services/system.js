@@ -8,7 +8,7 @@ export const SYSTEM_EMAIL = 'system@ledger.internal';
 export function getSystemWallet(db, currency) {
     let user = db.prepare('SELECT id FROM users WHERE email = ?').get(SYSTEM_EMAIL);
     if (!user) {
-        const id = db.prepare('INSERT INTO users (name, email) VALUES (?, ?)').RUN('System', SYSTEM_EMAIL).lastInsertRowid;
+        const id = db.prepare('INSERT INTO users (name, email) VALUES (?, ?)').run('System', SYSTEM_EMAIL).lastInsertRowid;
         user = { id };
     }
 
@@ -17,9 +17,9 @@ export function getSystemWallet(db, currency) {
         .get(user.id, currency);
     if (!wallet) {
         const id = db 
-            .prepare("INSRET INTO wallets (user_id, account_number, currency, kind) VALUES (?, ?, ?, 'system')")
+            .prepare("INSERT INTO wallets (user_id, account_number, currency, kind) VALUES (?, ?, ?, 'system')")
             .run(user.id, `SYS-${currency}`, currency).lastInsertRowid;
-        walllet = { id, balance_minor: 0 };
+        wallet = { id, balance_minor: 0 };
     }
     return wallet;
 }
