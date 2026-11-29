@@ -19,6 +19,45 @@ Run these inside the `backend/` folder.
 
 Check that it runs: start the server, then open `http://localhost:3000/health`. It returns `{"status":"ok"}`.
 
+## API
+
+All bodies are JSON. Money is always an integer in minor units (paise, cents). Every error has the shape `{ "error": { "code": "...", "message": "..." } }`.
+
+| Method and path | What it does | Success |
+| --- | --- | --- |
+| `GET /health` | Checks that the server and database are up | 200 |
+| `POST /users` | Creates a user. Body: `name`, `email` | 201 |
+| `GET /users` | Lists users. Query: `limit` (1 to 500, default 100) | 200 |
+| `GET /users/:id` | Reads one user | 200 |
+| `POST /wallets` | Creates a wallet. Body: `user_id`, `currency` (3 capital letters), optional `initial_funding_minor` | 201 |
+| `GET /wallets` | Lists wallets. Query: `user_id`, `limit` | 200 |
+| `GET /wallets/:id` | Reads one wallet with its `account_number` and `balance_minor` | 200 |
+| `GET /wallets/:id/ledger` | Ledger entries of a wallet, newest first. Query: `limit` (1 to 200, default 50), `before_id` (cursor) | 200 |
+| `POST /auth/login` | Logs in. Body: `account_number` (of one of the user's wallets), `password`. Returns a session, or a PENDING login request when the user has 2FA on | 200 or 202 |
+| `POST /auth/login-requests/:id/poll` | The browser that logged in asks if its request was approved. Body: `poll_token`. The session token comes back once, when APPROVED | 200 |
+| `GET /auth/login-requests` | The logged-in user's pending login requests | 200 |
+| `POST /auth/login-requests/:id/approve` and `/deny` | The logged-in user decides one of their own requests | 200 |
+| `POST /auth/two-factor` | Turns 2FA on or off for the logged-in user. Body: `enabled` (true or false) | 200 |
+| `GET /auth/me` | The logged-in user and role | 200 |
+| `POST /auth/logout` | Ends the session on the server | 200 |
+
+Errors: `VALIDATION_ERROR` (400), `INVALID_JSON` (400), `UNAUTHENTICATED` (401), `INVALID_CREDENTIALS` (401), `FORBIDDEN` (403), `USER_NOT_FOUND`, `WALLET_NOT_FOUND` and `LOGIN_REQUEST_NOT_FOUND` (404), `EMAIL_TAKEN`, `WALLET_EXISTS` and `LOGIN_REQUEST_CLOSED` (409), `LIMIT_EXCEEDED` (422), `TOO_MANY_ATTEMPTS` (429).
+
+Rules the API follows:
+- One wallet per user and currency. The account number is a random 12-digit number.
+- `initial_funding_minor` must be a whole number from 1 to 1,000,000,000,000. It is recorded as a double-entry transaction: the system wallet for that currency is debited and the new wallet is credited, so the total across all wallets stays zero. System wallets and the system user are never returned by the API.
+- The ledger response has `entries` and `next_before_id`. To read the next page, send `before_id` with that value. It is `null` on the last page.
+- Writes run with `BEGIN IMMEDIATE` (see ADR-0002), and a failed request changes nothing.
+
+## Login, sessions and roles (FR-7, NFR-9)
+
+- A user logs in with the account number of one of their wallets and a password. Without 2FA the answer is a session token. Send it on later requests as `Authorization: Bearer <token>`. Sessions last 8 hours; logout ends one at once.
+- Passwords are stored only as a salted scrypt hash (`src/auth/password.js`). Session tokens are stored only as a SHA-256 hash. A wrong account number and a wrong password give the same 401 answer.
+- After 5 failed logins for the same account number within 10 minutes, further tries get 429 until the window passes (NFR-11).
+- 2FA is optional and per user (`two_factor_enabled`, off by default). With it on, a correct password creates a login request with status PENDING and an in-app notification (a row in `notifications`). The user approves or denies it from a session that is already open (another device). A request not answered within 2 minutes becomes EXPIRED. Failed, denied and expired logins are written to `audit_log`, which is append-only like the ledger.
+- Roles are `user` and `admin`. A route protects itself with `requireUser(db, headers)` or `requireAdmin(db, headers)` from `src/http/auth.js`; the check is always on the server.
+- Users get a password from registration (FR-6, issue #12). Until then there is no HTTP way to set one, and no way to create an administrator; both come with the next PRs.
+
 ## Notes
 
 - `.npmrc` sets `ignore-scripts=true`. The SQLite library ships ready-made binaries, so nothing has to be compiled on your machine.
@@ -40,7 +79,10 @@ Check that it runs: start the server, then open `http://localhost:3000/health`. 
 | `src/config.js` | Reads settings |
 | `src/db/connection.js` | Opens SQLite with WAL mode, foreign keys and a busy timeout |
 | `src/db/migrate.js` | Applies the numbered `.sql` files in `migrations/` |
-| `src/http/` | Minimal router and the standard error format |
+| `src/http/` | Minimal router, the standard error format, input validation (`validate.js`) and the login checks `requireUser` and `requireAdmin` (`auth.js`) |
+| `src/routes/` | One file per feature; each registers its routes on the router |
+| `src/auth/` | Password hashing (scrypt) |
+| `src/services/` | Database logic for each feature (users, wallets, system wallets, auth) |
 | `migrations/` | Database schema, one numbered file per change |
 | `test/` | Tests (`node --test`), using an in-memory database |
 | `test-support/` | Helpers shared by tests (fresh test database, insert helpers) |

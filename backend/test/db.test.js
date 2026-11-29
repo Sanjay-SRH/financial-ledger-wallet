@@ -17,7 +17,7 @@ function tableNames(db) {
     .all()
     .map((row) => row.name);
 }
-// Testing whether the database migration creates all the required tables or not.
+
 test('migration creates the core tables', () => {
   const db = createTestDb();
   const tables = tableNames(db);
@@ -26,22 +26,18 @@ test('migration creates the core tables', () => {
   }
 });
 
-// Testing whether the migration is idempotent,
-// meaning running it multiple times should not apply any changes after the first run.
 test('running migrations twice applies nothing the second time', () => {
   const db = openDatabase(':memory:');
-  assert.deepEqual(migrate(db, MIGRATIONS_DIR), ['001_core.sql']);
+  assert.deepEqual(migrate(db, MIGRATIONS_DIR), ['001_core.sql', '002_auth.sql']);
   assert.deepEqual(migrate(db, MIGRATIONS_DIR), []);
 });
 
-// Testing whether foreign key constraints are enforced in the database.
 test('foreign keys are enforced', () => {
   const db = createTestDb();
   assert.equal(db.pragma('foreign_keys', { simple: true }), 1);
   assert.throws(() => insertWallet(db, { userId: 999, accountNumber: 'ACC1' }), /FOREIGN KEY/);
 });
 
-// Testing whether the ledger entry amount must be greater than zero.
 test('ledger entry amount must be greater than zero', () => {
   const db = createTestDb();
   const walletId = insertWallet(db, { userId: insertUser(db), accountNumber: 'ACC1' });
@@ -54,7 +50,6 @@ test('ledger entry amount must be greater than zero', () => {
   }
 });
 
-// Testing whether the ledger entry direction must be either DEBIT or CREDIT.
 test('ledger entry direction must be DEBIT or CREDIT', () => {
   const db = createTestDb();
   const walletId = insertWallet(db, { userId: insertUser(db), accountNumber: 'ACC1' });
@@ -65,7 +60,6 @@ test('ledger entry direction must be DEBIT or CREDIT', () => {
   );
 });
 
-// Testing whether ledger entries cannot be updated or deleted, ensuring the ledger remains append-only.
 test('ledger entries cannot be updated or deleted (FR-4)', () => {
   const db = createTestDb();
   const walletId = insertWallet(db, { userId: insertUser(db), accountNumber: 'ACC1' });
@@ -83,7 +77,6 @@ test('ledger entries cannot be updated or deleted (FR-4)', () => {
   assert.equal(db.prepare('SELECT amount_minor FROM ledger_entries WHERE id = ?').get(entryId).amount_minor, 500);
 });
 
-// Testing whether transactions cannot be updated or deleted, ensuring the transaction history remains append-only.
 test('transactions cannot be updated or deleted (FR-4)', () => {
   const db = createTestDb();
   const transactionId = insertTransaction(db);
@@ -97,7 +90,6 @@ test('transactions cannot be updated or deleted (FR-4)', () => {
   );
 });
 
-// Testing whether a user wallet cannot have a negative balance, while a system wallet can.
 test('a user wallet can never go below zero, but a system wallet can', () => {
   const db = createTestDb();
   const userId = insertUser(db);
@@ -113,7 +105,6 @@ test('a user wallet can never go below zero, but a system wallet can', () => {
   );
 });
 
-// Testing whether a user can have only one wallet per currency, ensuring uniqueness of wallets for each user and currency combination.
 test('a user can have only one wallet per currency', () => {
   const db = createTestDb();
   const userId = insertUser(db);
@@ -122,8 +113,6 @@ test('a user can have only one wallet per currency', () => {
   assert.doesNotThrow(() => insertWallet(db, { userId, accountNumber: 'ACC3', currency: 'USD' }));
 });
 
-// Testing whether a transaction can be reversed only once,
-// ensuring that a reversal transaction cannot be applied multiple times to the same original transaction.
 test('a transaction can be reversed only once', () => {
   const db = createTestDb();
   const original = insertTransaction(db, 'transfer');
@@ -131,8 +120,6 @@ test('a transaction can be reversed only once', () => {
   assert.throws(() => insertTransaction(db, 'reversal', original), /UNIQUE/);
 });
 
-// Testing whether reversal type and reverses_id must go together,
-// ensuring that a reversal transaction must reference an original transaction and vice versa.
 test('reversal type and reverses_id must go together', () => {
   const db = createTestDb();
   const original = insertTransaction(db, 'transfer');
@@ -140,7 +127,6 @@ test('reversal type and reverses_id must go together', () => {
   assert.throws(() => insertTransaction(db, 'transfer', original), /CHECK constraint/);
 });
 
-// Testing whether an idempotency key can be stored only once, ensuring that duplicate keys cannot be inserted into the database.
 test('an idempotency key can be stored only once', () => {
   const db = createTestDb();
   const insert = db.prepare('INSERT INTO idempotency_keys (key, request_hash) VALUES (?, ?)');
