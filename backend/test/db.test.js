@@ -28,7 +28,7 @@ test('migration creates the core tables', () => {
 
 test('running migrations twice applies nothing the second time', () => {
   const db = openDatabase(':memory:');
-  assert.deepEqual(migrate(db, MIGRATIONS_DIR), ['001_core.sql', '002_auth.sql']);
+  assert.deepEqual(migrate(db, MIGRATIONS_DIR), ['001_core.sql', '002_auth.sql', '003_registration.sql']);
   assert.deepEqual(migrate(db, MIGRATIONS_DIR), []);
 });
 
