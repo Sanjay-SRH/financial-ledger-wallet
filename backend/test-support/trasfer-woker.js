@@ -23,4 +23,4 @@ for (const job of jobs) {
     }
 }
 db.close();
-parentPort.pastMessage(results);
+parentPort.postMessage(results);
