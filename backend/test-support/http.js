@@ -8,10 +8,10 @@ export async function startApp(db = createTestDb()) {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const url = `http://127.0.0.1:${server.address().port}`;
 
-  async function request(method, path, body, { rawBody } = {}) {
+  async function request(method, path, body, { rawBody, headers = {} } = {}) {
     const res = await fetch(`${url}${path}`, {
       method,
-      headers: body !== undefined || rawBody !== undefined ? { 'Content-Type': 'application/json' } : {},
+      headers: { ...(body !== undefined || rawBody !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },
       body: rawBody ?? (body !== undefined ? JSON.stringify(body) : undefined),
     });
     const text = await res.text();
