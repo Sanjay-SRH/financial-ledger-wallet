@@ -34,8 +34,6 @@ All bodies are JSON. Money is always an integer in minor units (paise, cents). E
 | `GET /wallets` | Lists wallets. Query: `user_id`, `limit` | 200 |
 | `GET /wallets/:id` | Reads one wallet with its `account_number` and `balance_minor` | 200 |
 | `GET /wallets/:id/ledger` | Ledger entries of a wallet, newest first. Query: `limit` (1 to 200, default 50), `before_id` (cursor) | 200 |
-| `POST /transfers` | Moves money between two wallets of the same currency. Needs login and the header `Idempotency-Key`. Body: `from_account_number` (one of the user's own wallets), `to_account_number`, `amount_minor`, optional `note` | 201 |
-| `GET /transfers/:id` | Reads one transfer. Only the sender, the receiver and administrators can see it | 200 |
 | `POST /auth/register` | Registers a user and their first wallet. Body: `name`, `email`, `mobile`, `password` (8 to 128 characters), optional `currency` (default INR). The answer holds `user`, `wallet` and an `acknowledgement` with the account number | 201 |
 | `POST /auth/login` | Logs in. Body: `account_number` (of one of the user's wallets), `password`. Returns a session, or a PENDING login request when the user has 2FA on | 200 or 202 |
 | `POST /auth/login-requests/:id/poll` | The browser that logged in asks if its request was approved. Body: `poll_token`. The session token comes back once, when APPROVED | 200 |
@@ -45,7 +43,7 @@ All bodies are JSON. Money is always an integer in minor units (paise, cents). E
 | `GET /auth/me` | The logged-in user and role | 200 |
 | `POST /auth/logout` | Ends the session on the server | 200 |
 
-Errors: `VALIDATION_ERROR` (400), `INVALID_JSON` (400), `IDEMPOTENCY_KEY_REQUIRED` (400), `UNAUTHENTICATED` (401), `INVALID_CREDENTIALS` (401), `FORBIDDEN` (403), `USER_NOT_FOUND`, `WALLET_NOT_FOUND`, `LOGIN_REQUEST_NOT_FOUND` and `TRANSFER_NOT_FOUND` (404), `EMAIL_TAKEN`, `MOBILE_TAKEN`, `WALLET_EXISTS`, `LOGIN_REQUEST_CLOSED` and `IDEMPOTENCY_KEY_REUSED` (409), `LIMIT_EXCEEDED`, `SAME_ACCOUNT`, `CURRENCY_MISMATCH` and `INSUFFICIENT_FUNDS` (422), `TOO_MANY_ATTEMPTS` (429), `DATABASE_BUSY` (503).
+Errors: `VALIDATION_ERROR` (400), `INVALID_JSON` (400), `UNAUTHENTICATED` (401), `INVALID_CREDENTIALS` (401), `FORBIDDEN` (403), `USER_NOT_FOUND`, `WALLET_NOT_FOUND` and `LOGIN_REQUEST_NOT_FOUND` (404), `EMAIL_TAKEN`, `MOBILE_TAKEN`, `WALLET_EXISTS` and `LOGIN_REQUEST_CLOSED` (409), `LIMIT_EXCEEDED` (422), `TOO_MANY_ATTEMPTS` (429).
 
 Rules the API follows:
 - One wallet per user and currency. The account number is a random 12-digit number.
@@ -61,15 +59,6 @@ Rules the API follows:
 - 2FA is optional and per user (`two_factor_enabled`, off by default). With it on, a correct password creates a login request with status PENDING and an in-app notification (a row in `notifications`). The user approves or denies it from a session that is already open (another device). A request not answered within 2 minutes becomes EXPIRED. Failed, denied and expired logins are written to `audit_log`, which is append-only like the ledger.
 - Limit of 2FA: if a user turns it on and has no open session, nobody can approve a new login. Turn it on only while a second device stays logged in, until an administrator can switch it off (planned with the admin API, FR-9). The design is in ADR-0005.
 - Roles are `user` and `admin`. A route protects itself with `requireUser(db, headers)` or `requireAdmin(db, headers)` from `src/http/auth.js`; the check is always on the server.
-## Transfers (FR-2, FR-3)
-
-- `POST /transfers` needs a login (`Authorization: Bearer <token>`) and an `Idempotency-Key` header: a random value, for example a UUID, made once for each transfer the user means to make. A missing key gives 400.
-- The sender must be one of the logged-in user's own wallets (403 otherwise). The receiver is any user wallet, found by its account number.
-- A repeat with the same key and the same body returns the stored answer and moves no money. The same key with a different sender, receiver, amount or note gives 409. Spaces and field order in the JSON do not matter.
-- Refused transfers (amount not a positive whole number, same wallet, different currency, not enough money, unknown wallet) change nothing and store no key, so the client can fix the problem and retry with the same key.
-- A transfer runs in one `BEGIN IMMEDIATE` transaction (ADR-0002): the balance check, the transaction row, one DEBIT and one CREDIT entry of equal amount, both balances and the key are saved together or not at all. If the database stays locked for more than 5 seconds the answer is 503, and the client can retry with the same key.
-- Try it: log in, then send `POST /transfers` with the header `Idempotency-Key: 7c9e6679-7425-40de-944b-e07fc1f90ae7` and the body `{"from_account_number":"<yours>","to_account_number":"<theirs>","amount_minor":500,"note":"lunch"}`. Send it again and you get the same answer and no second transfer.
-
 ## Registration and the first administrator (FR-6)
 
 - `POST /auth/register` creates the user and the first wallet in one transaction, so a failure leaves nothing behind. The response shows the account number, which the user logs in with.
@@ -111,7 +100,7 @@ Rules the API follows:
 | `src/services/` | Database logic for each feature (users, wallets, system wallets, auth) |
 | `migrations/` | Database schema, one numbered file per change |
 | `test/` | Tests (`node --test`), using an in-memory database |
-| `test-support/` | Helpers shared by tests (fresh test database, insert helpers, logged-in test accounts, the worker used by the concurrency tests) |
+| `test-support/` | Helpers shared by tests (fresh test database, insert helpers) |
 
 ## Conventions
 

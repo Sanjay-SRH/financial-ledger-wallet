@@ -12,7 +12,7 @@ Status: `Not started`, `Schema only`, `In progress`, `Done` (Done needs a passin
 | FR-4 | Immutable audit trail and reversals | #19 | - | FR-4.1 triggers: `backend/test/db.test.js`; reversal endpoint planned | - | [immutable-ledger-and-reversals](../brain/resources/immutable-ledger-and-reversals.md), ADR-0003 | In progress |
 | FR-5 | Ledger reconciliation | #20 | - | planned: `backend/test/reconcile.test.js` | SK-1 | [double-entry-bookkeeping](../brain/resources/double-entry-bookkeeping.md) | Not started |
 | FR-6 | Registration | #12 | - | `backend/test/registration.test.js` | - | [password-hashing](../brain/resources/password-hashing.md), [input-validation](../brain/resources/input-validation.md) | Done |
-| FR-7 | Login with 2FA (optional) | #23 | - | `backend/test/auth.test.js`, `backend/test/password.test.js` | - | [password-hashing](../brain/resources/password-hashing.md), [session-management](../brain/resources/session-management.md) | Done |
+| FR-7 | Login with 2FA (optional) | #23 | - | `backend/test/auth.test.js`, `backend/test/password.test.js` | - | [decision-login-approval-with-open-session](../brain/resources/decision-login-approval-with-open-session.md), [password-hashing](../brain/resources/password-hashing.md), [session-management](../brain/resources/session-management.md), ADR-0005 | Done |
 | FR-8 | Balance and history | #24 | - | planned | - | - | Not started |
 | FR-9 | Admin console | #21, #22 | - | planned | - | - | Not started |
 | FR-10 | Notifications | #25 | - | planned | - | - | Not started |
