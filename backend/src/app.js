@@ -2,7 +2,7 @@ import http from 'node:http';
 import { createRouter } from './http/router.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerRegistrationRoutes } from './routes/registration.js';
-import { registerTransferRoutes } from './routes/transfer.js';
+import { registerTransferRoutes } from './routes/transfers.js';
 import { registerUserRoutes } from './routes/users.js';
 import { registerWalletRoutes } from './routes/wallets.js';
 
