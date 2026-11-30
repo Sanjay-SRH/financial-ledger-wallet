@@ -13,7 +13,7 @@ const flag = new Int32Array(signal);
 parentPort.postMessage('ready');
 Atomics.wait(flag, 0, 0);
 
-const result = [];
+const results = [];
 for (const job of jobs) {
     try {
         const { status, body } = createTransfer(db, job);
