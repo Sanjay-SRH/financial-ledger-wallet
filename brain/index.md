@@ -48,6 +48,7 @@ Entry point for the team's knowledge base. Notes are organised with PARA and lin
 | [[password-hashing]] | research | Member 4 | Storing passwords safely |
 | [[session-management]] | research | Member 4 | Sessions, roles and login approval |
 | [[in-app-notifications]] | research | Member 4 | Notifications for transfers and logins |
+| [[decision-login-approval-with-open-session]] | decision | Member 4 | Why 2FA login is approved from an open session (ADR-0005) |
 
 ## Note types
 

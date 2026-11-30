@@ -15,3 +15,4 @@ Every ingest, refine and query run is recorded here, newest at the bottom.
 | 2026-11-29 | Alekhya | Queried notes while building login and roles (FR-7) | [[password-hashing]], [[session-management]] |
 | 2026-11-29 | Sanjay Kumar | Queried notes while building registration (FR-6) | [[password-hashing]], [[input-validation]] |
 | 2026-11-29 | Sanjay Kumar | Rebuilt the index with every note and added a team workflow note | [[index]], [[ai-session-delivering-code-by-zip]] |
+| 2026-11-29 | Alekhya | Wrote the decision note for login and 2FA, cited by ADR-0005 | [[decision-login-approval-with-open-session]], [[session-management]], [[password-hashing]] |
