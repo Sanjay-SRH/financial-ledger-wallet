@@ -2,20 +2,16 @@
 
 Every ingest, refine and query run is recorded here, newest at the bottom.
 
-| Date | who | Action | Notes touched |
+| Date | Who | Action | Notes touched |
 | --- | --- | --- | --- |
-| 2026-11-22 | Alekhya | Created the vault structure (PARA folders, index, log, template) | [[index]], [[note-template]] |
-| 2026-11-26 | Aakash | Added research note on double-entry bookkeeping | [[double-entry-bookkeeping]] |
-| 2026-11-26 | Aakash | Added research note on integer minor units | [[integer-minor-units]] |
-| 2026-11-26 | Aakash | Added research note on the immutable ledger and reversals | [[immutable-ledger-and-reversals]] |
-| 2026-11-27 | Siddharth | Added research note on idempotency keys | [[idempotency-keys]] |
-| 2026-11-27 | Siddharth | Added research note on SQLite WAL and write locking | [[sqlite-wal-and-write-locking]] |
-| 2026-11-27 | Siddharth | Added research note on testing concurrent transfers | [[testing-concurrent-transfers]] |
-| 2026-11-27 | Aakash | Added research note on requirements traceability | [[requirements-traceability]] |
-| 2026-11-28 | Sanjay Kumar | Added Stage 1 review note | [[stage-1-review]] |
-| 2026-11-28 | Sanjay Kumar | Added research note on wallet and account design | [[wallet-and-account-design]] |
-| 2026-11-28 | Sanjay Kumar | Added research note on SQL migrations | [[sql-migrations]] |
-| 2026-11-28 | Sanjay Kumar | Added research note on input validation | [[input-validation]] |
-| 2026-11-28 | Alekhya | Added research note on password hashing | [[password-hashing]] |
-| 2026-11-28 | Alekhya | Added research note on session management | [[session-management]] |
-| 2026-11-28 | Alekhya | Added research note on in-app notifications | [[in-app-notifications]] |
+| 2026-11-22 Alekhya | Created the vault structure (PARA folders, index, log, template) | [[index]], [[note-template]] |
+| 2026-11-25 | Aakash | Ingested research on double-entry bookkeeping, integer minor units and immutable ledgers | [[double-entry-bookkeeping]], [[integer-minor-units]], [[immutable-ledger-and-reversals]] |
+| 2026-11-26 | Siddharth | Ingested research on idempotency keys, SQLite WAL and testing concurrent transfers | [[idempotency-keys]], [[sqlite-wal-and-write-locking]], [[testing-concurrent-transfers]] |
+| 2026-11-27 | Aakash | Ingested research on requirements traceability | [[requirements-traceability]] |
+| 2026-11-28 | Sanjay Kumar | Ingested research on wallet design, SQL migrations and input validation | [[wallet-and-account-design]], [[sql-migrations]], [[input-validation]] |
+| 2026-11-28 | Alekhya | Ingested research on password hashing, sessions and notifications | [[password-hashing]], [[session-management]], [[in-app-notifications]] |
+| 2026-11-28 | Sanjay Kumar | Wrote the Stage 1 review | [[stage-1-review]] |
+| 2026-11-29 | Sanjay Kumar | Queried notes while building users and wallets (FR-1) | [[wallet-and-account-design]], [[sql-migrations]], [[input-validation]] |
+| 2026-11-29 | Alekhya | Queried notes while building login and roles (FR-7) | [[password-hashing]], [[session-management]] |
+| 2026-11-29 | Sanjay Kumar | Queried notes while building registration (FR-6) | [[password-hashing]], [[input-validation]] |
+| 2026-11-29 | Sanjay Kumar | Rebuilt the index with every note and added a team workflow note | [[index]], [[ai-session-delivering-code-by-zip]] |
