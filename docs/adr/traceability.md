@@ -1,0 +1,22 @@
+# Traceability Matrix
+
+Links each requirement to the issue, PR, test, skill and brain note that cover it. Update the rows for the requirements your PR touches (see ADR-0004). Put the GitHub issue and PR numbers in once they exist.
+
+Status: `Not started`, `Schema only`, `In progress`, `Done` (Done needs a passing test).
+
+| Requirement | Summary | Issue | PR | Test | Skill | Brain note | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FR-1 | Users and per-currency wallets backed by ledger entries | #11 | - | `backend/test/users.test.js`, `backend/test/wallets.test.js`, `backend/test/validate.test.js` | SK-1 | [double-entry-bookkeeping](../brain/resources/double-entry-bookkeeping.md) | Done |
+| FR-2 | Idempotent transfers | #15, #17 | - | `backend/test/transfers.test.js`, `backend/test/concurrency.test.js` | SK-1 | [idempotency-keys](../brain/resources/idempotency-keys.md), ADR-0001 | Done (API; transfer page #17 pending) |
+| FR-3 | Concurrent balance safety | #16 | - | `backend/test/concurrency.test.js`, `backend/test/transfers.test.js` | SK-1 | [sqlite-wal-and-write-locking](../brain/resources/sqlite-wal-and-write-locking.md), [testing-concurrent-transfers](../brain/resources/testing-concurrent-transfers.md), ADR-0002 | Done |
+| FR-4 | Immutable audit trail and reversals | #19 | - | FR-4.1 triggers: `backend/test/db.test.js`; reversal endpoint planned | - | [immutable-ledger-and-reversals](../brain/resources/immutable-ledger-and-reversals.md), ADR-0003 | In progress |
+| FR-5 | Ledger reconciliation | #20 | - | planned: `backend/test/reconcile.test.js` | SK-1 | [double-entry-bookkeeping](../brain/resources/double-entry-bookkeeping.md) | Not started |
+| FR-6 | Registration | #12 | - | `backend/test/registration.test.js` | - | [password-hashing](../brain/resources/password-hashing.md), [input-validation](../brain/resources/input-validation.md) | Done |
+| FR-7 | Login with 2FA (optional) | #23 | - | `backend/test/auth.test.js`, `backend/test/password.test.js` | - | [decision-login-approval-with-open-session](../brain/resources/decision-login-approval-with-open-session.md), [password-hashing](../brain/resources/password-hashing.md), [session-management](../brain/resources/session-management.md), ADR-0005 | Done |
+| FR-8 | Balance and history | #24 | - | planned | - | - | Not started |
+| FR-9 | Admin console | #21, #22 | - | planned | - | - | Not started |
+| FR-10 | Notifications | #25 | - | planned | - | - | Not started |
+| NFR-4 | Total money never changes except by funding | - | - | `backend/test/concurrency.test.js`, `backend/test/transfers.test.js` (reconciliation FR-5 pending) | SK-1 | [double-entry-bookkeeping](../brain/resources/double-entry-bookkeeping.md) | Partly done |
+| NFR-12 | Money as integer minor units | - | - | `backend/test/transfers.test.js` (exact amounts), `backend/test/validate.test.js` | - | [integer-minor-units](../brain/resources/integer-minor-units.md) | Partly done |
+| PR-2 | CI on every PR | - | - | CI workflow `.github/workflows/ci.yml` | - | - | Done |
+| PR-3 | Traceability matrix | - | - | - | - | [requirements-traceability](../brain/resources/requirements-traceability.md), ADR-0004 | In progress |
