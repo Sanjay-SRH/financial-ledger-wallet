@@ -18,7 +18,7 @@ function parseIdempontencyKey(headers) {
         throw new HttpError(
             400,
             'VALIDATION_ERROR',
-            'Idempotency-Key must be 1 to ${MAX_KEY_LENGTH} visible characters without spaces',
+            `Idempotency-Key must be 1 to ${MAX_KEY_LENGTH} visible characters without spaces`,
         );
     }
     return key;
