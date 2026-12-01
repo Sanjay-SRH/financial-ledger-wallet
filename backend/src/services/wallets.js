@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto';
 import { HttpError } from '../http/errors.js';
 import { getUser } from './users.js';
 import { getSystemWallet } from './system.js';
+import { writeAudit } from './auth.js';
 
 const WALLET_COLUMNS = 'id, user_id, account_number, currency, balance_minor, created_at';
 
@@ -44,6 +45,7 @@ function fundWallet(db, walletId, currency, amount) {
   addEntry.run(transactionId, walletId, 'CREDIT', amount);
   db.prepare('UPDATE wallets SET balance_minor = balance_minor - ? WHERE id = ?').run(amount, system.id);
   db.prepare('UPDATE wallets SET balance_minor = balance_minor + ? WHERE id = ?').run(amount, walletId);
+  return transactionId;
 }
 
 // Creates a wallet with a zero balance and, if fundingMinor is given, funds it in the same transaction.
@@ -79,4 +81,59 @@ export function getLedger(db, walletId, { limit, beforeId }) {
   const hasMore = rows.length > limit;
   const entries = hasMore ? rows.slice(0, limit) : rows;
   return { entries, next_before_id: hasMore ? entries[entries.length - 1].id : null };
+}
+
+// Creates a wallet on behalf of the logged-in user or administrator (FR-1.2, FR-1.4, NFR-10).
+//   - A normal user can only create a wallet for themselves, and never with funding.
+//   - An administrator can create one for any user, with initial funding. When the administrator
+//     does something for someone else or funds a wallet, it is written to the audit log (FR-9.5).
+// userId is optional: without it the wallet is for the logged-in user.
+export function createWalletAs(db, { actor, userId = null, currency, fundingMinor = null }) {
+  const targetId = userId ?? actor.id;
+  const isAdmin = actor.role === 'admin';
+  if (!isAdmin && targetId !== actor.id) {
+    throw new HttpError(403, 'FORBIDDEN', 'You can only create a wallet for yourself');
+  }
+  if (!isAdmin && fundingMinor !== null) {
+    throw new HttpError(403, 'FORBIDDEN', 'Only an administrator can fund a wallet');
+  }
+  return db
+    .transaction(() => {
+      const wallet = createWallet(db, { userId: targetId, currency, fundingMinor });
+      if (isAdmin && (targetId !== actor.id || fundingMinor !== null)) {
+        writeAudit(db, {
+          event: 'ADMIN_WALLET_CREATED',
+          actorUserId: actor.id,
+          subject: `wallet ${wallet.id}`,
+          detail: `user ${targetId}, ${currency}, funding ${fundingMinor ?? 0}`,
+        });
+      }
+      return wallet;
+    })
+    .immediate();
+}
+
+// An administrator adds money to an existing user wallet (FR-1.4, FR-9.4). The money does not appear
+// from nowhere: the system wallet of the currency is debited and the user's wallet is credited in one
+// ledger transaction, so the total across all wallets stays zero. The balance is never edited directly.
+export function fundExistingWallet(db, { adminId, walletId, amountMinor }) {
+  return db
+    .transaction(() => {
+      const wallet = db
+        .prepare("SELECT id, currency, balance_minor FROM wallets WHERE id = ? AND kind = 'user'")
+        .get(walletId);
+      if (!wallet) throw new HttpError(404, 'WALLET_NOT_FOUND', 'No wallet with this id');
+      if (wallet.balance_minor + amountMinor > Number.MAX_SAFE_INTEGER) {
+        throw new HttpError(422, 'LIMIT_EXCEEDED', 'The wallet cannot hold this amount');
+      }
+      const transactionId = fundWallet(db, wallet.id, wallet.currency, amountMinor);
+      writeAudit(db, {
+        event: 'ADMIN_WALLET_FUNDED',
+        actorUserId: adminId,
+        subject: `wallet ${wallet.id}`,
+        detail: `${amountMinor} ${wallet.currency}, transaction ${transactionId}`,
+      });
+      return { wallet: getWallet(db, wallet.id), funding_transaction_id: Number(transactionId) };
+    })
+    .immediate();
 }
