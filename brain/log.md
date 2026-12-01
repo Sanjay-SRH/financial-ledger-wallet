@@ -19,3 +19,4 @@ Every ingest, refine and query run is recorded here, newest at the bottom.
 | 2026-11-30 | Siddharth | Queried notes while building transfers and the concurrency tests (FR-2, FR-3) | [[idempotency-keys]], [[sqlite-wal-and-write-locking]], [[testing-concurrent-transfers]] |
 | 2026-12-01 | Aakash | Queried notes while building reversals, reconciliation and the admin API (FR-4, FR-5, FR-9) | [[immutable-ledger-and-reversals]], [[double-entry-bookkeeping]], [[testing-concurrent-transfers]] |
 | 2026-12-01 | Alekhya | Queried notes while building balance, history, statement and notifications (FR-8, FR-10) | [[in-app-notifications]], [[wallet-and-account-design]], [[input-validation]] |
+| 2026-12-01 | Sanjay Kumar | Queried notes while locking the early user and wallet routes and adding admin funding (FR-1, NFR-9, NFR-10) | [[session-management]], [[wallet-and-account-design]], [[double-entry-bookkeeping]] |

@@ -6,7 +6,7 @@ Status: `Not started`, `Schema only`, `In progress`, `Done` (Done needs a passin
 
 | Requirement | Summary | Issue | PR | Test | Skill | Brain note | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| FR-1 | Users and per-currency wallets backed by ledger entries | #11 | - | `backend/test/users.test.js`, `backend/test/wallets.test.js`, `backend/test/validate.test.js` | SK-1 | [double-entry-bookkeeping](../brain/resources/double-entry-bookkeeping.md) | Done |
+| FR-1 | Users and per-currency wallets backed by ledger entries | #11 | - | `backend/test/users.test.js`, `backend/test/wallets.test.js`, `backend/test/access.test.js`, `backend/test/validate.test.js` | SK-1 | [double-entry-bookkeeping](../brain/resources/double-entry-bookkeeping.md) | Done |
 | FR-2 | Idempotent transfers | #15, #17 | - | `backend/test/transfers.test.js`, `backend/test/concurrency.test.js` | SK-1 | [idempotency-keys](../brain/resources/idempotency-keys.md), ADR-0001 | Done (API; transfer page #17 pending) |
 | FR-3 | Concurrent balance safety | #16 | - | `backend/test/concurrency.test.js`, `backend/test/transfers.test.js` | SK-1 | [sqlite-wal-and-write-locking](../brain/resources/sqlite-wal-and-write-locking.md), [testing-concurrent-transfers](../brain/resources/testing-concurrent-transfers.md), ADR-0002 | Done |
 | FR-4 | Immutable audit trail and reversals | #19 | - | `backend/test/db.test.js` (triggers, FR-4.1), `backend/test/reversals.test.js` | - | [immutable-ledger-and-reversals](../brain/resources/immutable-ledger-and-reversals.md), ADR-0003 | Done |
@@ -17,6 +17,8 @@ Status: `Not started`, `Schema only`, `In progress`, `Done` (Done needs a passin
 | FR-9 | Admin console | #21, #22 | - | `backend/test/admin.test.js` | - | [immutable-ledger-and-reversals](../brain/resources/immutable-ledger-and-reversals.md), ADR-0003 | Done (API; console pages #22 pending) |
 | FR-10 | Notifications | #25 | - | `backend/test/notifications.test.js` | - | [in-app-notifications](../brain/resources/in-app-notifications.md) | Done (API; notification bell #25 pending) |
 | NFR-4 | Total money never changes except by funding | - | - | `backend/test/concurrency.test.js`, `backend/test/transfers.test.js`, `backend/test/reconcile.test.js` | SK-1 | [double-entry-bookkeeping](../brain/resources/double-entry-bookkeeping.md) | Partly done |
+| NFR-9 | Administrator rights are checked on the server | - | - | `backend/test/admin.test.js`, `backend/test/access.test.js` | - | [session-management](../brain/resources/session-management.md) | Done |
+| NFR-10 | A user reaches only their own wallets and data | - | - | `backend/test/history.test.js`, `backend/test/notifications.test.js`, `backend/test/access.test.js` | - | [session-management](../brain/resources/session-management.md) | Done |
 | NFR-12 | Money as integer minor units | - | - | `backend/test/transfers.test.js` (exact amounts), `backend/test/validate.test.js` | - | [integer-minor-units](../brain/resources/integer-minor-units.md) | Partly done |
 | PR-2 | CI on every PR | - | - | CI workflow `.github/workflows/ci.yml` | - | - | Done |
 | PR-3 | Traceability matrix | - | - | - | - | [requirements-traceability](../brain/resources/requirements-traceability.md), ADR-0004 | In progress |
