@@ -1,7 +1,13 @@
 import crypto from 'node:crypto';
 import { HttpError } from '../http/errors.js';
+import { notifyTransferCompleted, notifyTransferFailed } from './notifications.js';
 
 const WALLET_COLUMNS = 'id, user_id, account_number, currency, balance_minor';
+
+// Refusals that notify the user who started the transfer (FR-10.2). Others (a missing login, a wallet
+// that is not theirs, a key conflict, a busy database) are not about the money, so nobody is notified.
+
+const NOTIFY_ON_FAILURE = new Set(['WALLET_NOT_FOUND', 'SAME_ACCOUNT', 'CURRENCY_MISMATCH', 'INSUFFICIENT_FUNDS', 'LIMIT_EXCEEDED']);
 
 // SHA-256 of the transfer fields written in a fixed order (ADR-0001). It is computed from the
 // parsed values, so spaces and the field order of the client's JSON do not change it, but any
@@ -51,7 +57,9 @@ function transferView(db, transactionId) {
 //   2. look up the idempotency key: same key and same request returns the stored answer,
 //      same key and a different request is a conflict (ADR-0001)
 //   3. check the business rules; any failure writes nothing, and no key is stored
-//   4. write the transaction, one DEBIT and one CREDIT entry, both balances and the key together
+//   4. write the transaction, one DEBIT and one CREDIT entry, both balances, the two notifications
+//      (FR-10.1) and the key together
+// A refused transfer rolls back, and then only the user who started it gets a notification (FR-10.2).
 // Returns { status, body }. Throws HttpError when the transfer is refused.
 export function createTransfer(db, { userId, idempotencyKey, fromAccountNumber, toAccountNumber, amountMinor, note = null }) {
   const requestHash = hashTransferRequest({ fromAccountNumber, toAccountNumber, amountMinor, note });
@@ -100,6 +108,8 @@ export function createTransfer(db, { userId, idempotencyKey, fromAccountNumber, 
     db.prepare('UPDATE wallets SET balance_minor = balance_minor + ? WHERE id = ?').run(amountMinor, to.id);
 
     const body = transferView(db, transactionId);
+    // Same transaction as the money, so a rolled-back transfer leaves no notification (FR-10.1)
+    notifyTransferCompleted(db, { transferId: body.id, from, to, amountMinor });
     db.prepare(
       "INSERT INTO idempotency_keys (key, request_hash, status, response_code, response_body) VALUES (?, ?, 'completed', 201, ?)",
     ).run(idempotencyKey, requestHash, JSON.stringify(body));
@@ -113,6 +123,9 @@ export function createTransfer(db, { userId, idempotencyKey, fromAccountNumber, 
     // with the same key, because transfers are idempotent.
     if (err?.code === 'SQLITE_BUSY') {
       throw new HttpError(503, 'DATABASE_BUSY', 'The server is busy. Retry with the same Idempotency-Key');
+    }
+    if (err instanceof HttpError && NOTIFY_ON_FAILURE.has(err.code)) {
+      notifyTransferFailed(db, { userId, fromAccountNumber, toAccountNumber, amountMinor, reason: err.message });
     }
     throw err;
   }

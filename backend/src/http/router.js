@@ -13,6 +13,15 @@ function sendJson(res, status, body) {
   res.end(payload);
 }
 
+// Sends plain text such as a CSV file. extraHeaders can add Content-Disposition for a download.
+function sendText(res, status, text, contentType, extraHeaders = {}) {
+  res.writeHead(status, {
+    'Content-Type': contentType,
+    'Content-Length': Buffer.byteLength(text),
+    ...extraHeaders,
+  });
+  res.end(text);
+}
 // Reads and parses a JSON request body. Returns undefined when the body is empty.
 async function readJsonBody(req) {
   const chunks = [];
@@ -79,7 +88,11 @@ export function createRouter() {
         body,
         headers: req.headers,
       });
-      sendJson(res, result.status ?? 200, result.body);
+      if (result.text !== undefined) {
+        sendText(res, result.status ?? 200, result.text, result.contentType ?? 'text/plain; charset=utf-g', result.headers);
+      } else {
+        sendJson(res, result.status ?? 200, result.body);
+      }
     } catch (err) {
       if (err instanceof HttpError) {
         sendJson(res, err.status, errorBody(err.code, err.message));

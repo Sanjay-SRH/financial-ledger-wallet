@@ -13,9 +13,9 @@ Status: `Not started`, `Schema only`, `In progress`, `Done` (Done needs a passin
 | FR-5 | Ledger reconciliation | #20 | - | `backend/test/reconcile.test.js` | SK-1 | [double-entry-bookkeeping](../brain/resources/double-entry-bookkeeping.md) | Done |
 | FR-6 | Registration | #12 | - | `backend/test/registration.test.js` | - | [password-hashing](../brain/resources/password-hashing.md), [input-validation](../brain/resources/input-validation.md) | Done |
 | FR-7 | Login with 2FA (optional) | #23 | - | `backend/test/auth.test.js`, `backend/test/password.test.js` | - | [decision-login-approval-with-open-session](../brain/resources/decision-login-approval-with-open-session.md), [password-hashing](../brain/resources/password-hashing.md), [session-management](../brain/resources/session-management.md), ADR-0005 | Done |
-| FR-8 | Balance and history | #24 | - | planned | - | - | Not started |
+| FR-8 | Balance and history | #24 | - | `backend/test/history.test.js`, `backend/test/csv.test.js` | - | [wallet-and-account-design](../brain/resources/wallet-and-account-design.md) | Done (API; pages #24 pending) |
 | FR-9 | Admin console | #21, #22 | - | `backend/test/admin.test.js` | - | [immutable-ledger-and-reversals](../brain/resources/immutable-ledger-and-reversals.md), ADR-0003 | Done (API; console pages #22 pending) |
-| FR-10 | Notifications | #25 | - | planned | - | - | Not started |
+| FR-10 | Notifications | #25 | - | `backend/test/notifications.test.js` | - | [in-app-notifications](../brain/resources/in-app-notifications.md) | Done (API; notification bell #25 pending) |
 | NFR-4 | Total money never changes except by funding | - | - | `backend/test/concurrency.test.js`, `backend/test/transfers.test.js`, `backend/test/reconcile.test.js` | SK-1 | [double-entry-bookkeeping](../brain/resources/double-entry-bookkeeping.md) | Partly done |
 | NFR-12 | Money as integer minor units | - | - | `backend/test/transfers.test.js` (exact amounts), `backend/test/validate.test.js` | - | [integer-minor-units](../brain/resources/integer-minor-units.md) | Partly done |
 | PR-2 | CI on every PR | - | - | CI workflow `.github/workflows/ci.yml` | - | - | Done |
