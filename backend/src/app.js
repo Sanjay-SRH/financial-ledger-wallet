@@ -1,5 +1,6 @@
 import http from 'node:http';
 import { createRouter } from './http/router.js';
+import { registerAdminRoutes } from './routes/admin.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerRegistrationRoutes } from './routes/registration.js';
 import { registerTransferRoutes } from './routes/transfers.js';
@@ -16,7 +17,7 @@ export function createApp({ db }) {
     db.prepare('SELECT 1').get();
     return { status: 200, body: { status: 'ok' } };
   });
-
+  registerAdminRoutes(router, db);
   registerAuthRoutes(router, db);
   registerRegistrationRoutes(router, db);
   registerTransferRoutes(router, db);

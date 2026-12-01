@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { HttpError } from '../http/errors.js';
 import { getDummyHash, hashPassword, verifyPassword } from '../auth/password.js';
 import { SYSTEM_EMAIL } from './system.js';
+import { write } from 'node:fs';
 
 export const LOGIN_REQUEST_TTL_MS = 2 * 60 * 1000; // FR-7.3: an unanswered request expires after 2 minutes
 export const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
@@ -80,7 +81,7 @@ export async function login(db, { accountNumber, password }) {
   const user = db
     .prepare(
       `SELECT u.id, u.password_hash, u.two_factor_enabled
-         FROM wallets w JOIN users u ON u.id = w.user_id
+        FROM wallets w JOIN users u ON u.id = w.user_id
         WHERE w.account_number = ? AND w.kind = 'user'`,
     )
     .get(accountNumber);
@@ -155,14 +156,29 @@ export function listPendingLoginRequests(db, userId) {
     })
     .immediate();
 }
-
+// Every pending login request of every user, for the administrator (FR-9.2).
+export function listAllPendingLoginRequests(db){
+  return db
+    .transaction(() => {
+      const ids = db.prepare("SELECT id FROM login_requests WHERE status = 'PENDING'").all();
+      for(const {id} of ids) expireIfStale(db, id);
+      return db
+        .prepare(
+          `SELECT lr.id, lr.user_id, u.email AS user_email, lr.status, lr.created_at, lr.expires_at
+            FROM login_requests lr JOIN users u ON u.id = lr.user_id
+            WHERE lr.status = 'PENDING' ORDER BY lr.id`
+        )
+        .all();
+    })
+    .immediate();
+}
 // Approve or deny a request. Only the owner may decide, and only while it is PENDING.
-export function decideLoginRequest(db, { userId, id, approve }) {
+export function decideLoginRequest(db, { userId, id, approve, adminId = null}) {
   return db
     .transaction(() => {
       const row = expireIfStale(db, id);
       // Someone else's request looks the same as one that does not exist.
-      if (!row || row.user_id !== userId) {
+      if (!row || (adminId === null && row.user_id !== userId)) {
         throw new HttpError(404, 'LOGIN_REQUEST_NOT_FOUND', 'No login request with this id');
       }
       if (row.status !== 'PENDING') {
@@ -170,7 +186,15 @@ export function decideLoginRequest(db, { userId, id, approve }) {
       }
       const status = approve ? 'APPROVED' : 'DENIED';
       db.prepare('UPDATE login_requests SET status = ?, decided_at = ? WHERE id = ?').run(status, isoAt(Date.now()), id);
-      if (!approve) writeAudit(db, { event: 'LOGIN_DENIED', actorUserId: userId, detail: `login request ${id}` });
+      if(adminId !== null){
+        writeAudit(db, {
+          event: approve ? 'ADMIN_LOGIN_APPROVED' : 'ADMIN_LOGIN_DENIED',
+          actorUserId: adminId,
+          subject: `login request ${id}`,
+          detail: `user ${row.user_id}`
+        });
+      }
+      else if (!approve) writeAudit(db, { event: 'LOGIN_DENIED', actorUserId: userId, detail: `login request ${id}` });
       return { id, status };
     })
     .immediate();
@@ -182,7 +206,7 @@ export function authenticate(db, token) {
   const user = db
     .prepare(
       `SELECT u.id, u.name, u.email, u.role, u.two_factor_enabled
-         FROM sessions s JOIN users u ON u.id = s.user_id
+        FROM sessions s JOIN users u ON u.id = s.user_id
         WHERE s.token_hash = ? AND s.expires_at > ?`,
     )
     .get(sha256(token), isoAt(Date.now()));
