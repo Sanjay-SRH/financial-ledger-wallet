@@ -1,6 +1,6 @@
 import requireAdmin from '../http/auth.js'
 import {
-    fail, parseCurrency, parseId, parseText, 
+    fail, parseCurrency, parseId,
     parseLimit, parseOptionalId, parseText, requireObject
 } from '../http/validate.js'
 import {
