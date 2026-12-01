@@ -15,6 +15,8 @@ export async function startApp(db = createTestDb()) {
       body: rawBody ?? (body !== undefined ? JSON.stringify(body) : undefined),
     });
     const text = await res.text();
+    const isJson = (res.headers.get('content-type') ?? '').includes('json');
+    // body is the parsed JSON; text and headers are there for answers that are not JSON (a CSV file)
     return { status: res.status, body: text ? JSON.parse(text) : null };
   }
 

@@ -44,6 +44,13 @@ All bodies are JSON. Money is always an integer in minor units (paise, cents). E
 | `POST /auth/two-factor` | Turns 2FA on or off for the logged-in user. Body: `enabled` (true or false) | 200 |
 | `GET /auth/me` | The logged-in user and role | 200 |
 | `POST /auth/logout` | Ends the session on the server | 200 |
+| `GET /me/wallets` | The logged-in user's own wallets, each with `balance_minor`, `ledger_balance_minor` and `verified` | 200 |
+| `GET /me/wallets/:id` | One of the user's own wallets (another user's wallet gives 404) | 200 |
+| `GET /me/wallets/:id/history` | Debits and credits of the wallet, newest first. Query: `limit` (1 to 200, default 50), `before_id` (cursor) | 200 |
+| `GET /me/wallets/:id/statement.csv` | The wallet's entries as a CSV download | 200 |
+| `GET /notifications` | The logged-in user's notifications, newest first. Query: `unread` (`true` or `false`), `limit`, `before_id`. The answer also has `unread_count` | 200 |
+| `POST /notifications/:id/read` | Marks one of the user's notifications as read | 200 |
+| `POST /notifications/read-all` | Marks all of the user's notifications as read | 200 |
 | `POST /transfers/:id/reverse` | Administrator only. Reverses a transfer with a new reversal transaction. Optional body: `note` | 201 |
 | `GET /admin/reconcile` | Administrator only. Checks the whole ledger against the wallet balances and reports PASS or FAIL. Changes nothing | 200 |
 | `GET /admin/users` | Administrator only. Lists users. Query: `role`, `q` (text in name or email), `limit` (1 to 500), `after_id` | 200 |
@@ -53,7 +60,8 @@ All bodies are JSON. Money is always an integer in minor units (paise, cents). E
 | `GET /admin/login-requests` | Administrator only. Pending login requests of all users | 200 |
 | `POST /admin/login-requests/:id/approve` and `/deny` | Administrator only. Decides a pending login request | 200 |
 | `POST /admin/users/:id/disable-two-factor` | Administrator only. Turns 2FA off for a user | 200 |
-Errors: `VALIDATION_ERROR` (400), `INVALID_JSON` (400), `IDEMPOTENCY_KEY_REQUIRED` (400), `UNAUTHENTICATED` (401), `INVALID_CREDENTIALS` (401), `FORBIDDEN` (403), `USER_NOT_FOUND`, `WALLET_NOT_FOUND`,`LOGIN_REQUEST_NOT_FOUND` and `TRANSFER_NOT_FOUND` (404), `EMAIL_TAKEN`, `MOBILE_TAKEN`, `WALLET_EXISTS`, `LOGIN_REQUEST_CLOSED`, `ALREADY_REVERSED` and `IDEMPOTENCY_KEY_REUSED` (409), `LIMIT_EXCEEDED`, `SAME_ACCOUNT`, `CURRENCY_MISMATCH` and `INSUFFICIENT_FUNDS` (422), `TOO_MANY_ATTEMPTS` (429), `DATABASE_BUSY` (503).
+
+Errors: `VALIDATION_ERROR` (400), `INVALID_JSON` (400), `IDEMPOTENCY_KEY_REQUIRED` (400), `UNAUTHENTICATED` (401), `INVALID_CREDENTIALS` (401), `FORBIDDEN` (403), `USER_NOT_FOUND`, `WALLET_NOT_FOUND`, `LOGIN_REQUEST_NOT_FOUND`, `NOTIFICATION_NOT_FOUND` and `TRANSFER_NOT_FOUND` (404), `EMAIL_TAKEN`, `MOBILE_TAKEN`, `WALLET_EXISTS`, `LOGIN_REQUEST_CLOSED`, `ALREADY_REVERSED` and `IDEMPOTENCY_KEY_REUSED` (409), `LIMIT_EXCEEDED`, `SAME_ACCOUNT`, `CURRENCY_MISMATCH` and `INSUFFICIENT_FUNDS` (422), `TOO_MANY_ATTEMPTS` (429), `DATABASE_BUSY` (503).
 
 Rules the API follows:
 - One wallet per user and currency. The account number is a random 12-digit number.
@@ -67,7 +75,7 @@ Rules the API follows:
 - Passwords are stored only as a salted scrypt hash (`src/auth/password.js`). Session tokens are stored only as a SHA-256 hash. A wrong account number and a wrong password give the same 401 answer.
 - After 5 failed logins for the same account number within 10 minutes, further tries get 429 until the window passes (NFR-11).
 - 2FA is optional and per user (`two_factor_enabled`, off by default). With it on, a correct password creates a login request with status PENDING and an in-app notification (a row in `notifications`). The user approves or denies it from a session that is already open (another device). A request not answered within 2 minutes becomes EXPIRED. Failed, denied and expired logins are written to `audit_log`, which is append-only like the ledger.
-- Limit of 2FA: if a user turns it on and has no open session, nobody can approve a new login. Turn it on only while a second device stays logged in, until an administrator can switch it off (planned with the admin API, FR-9). The design is in ADR-0005.
+- Limit of 2FA: if a user turns it on and has no open session, nobody can approve a new login. Turn it on only while a second device stays logged in. If a user is locked out anyway, an administrator can approve or deny the pending request, or switch 2FA off for that user (see Reversals, reconciliation and the admin API below). The design is in ADR-0005.
 - Roles are `user` and `admin`. A route protects itself with `requireUser(db, headers)` or `requireAdmin(db, headers)` from `src/http/auth.js`; the check is always on the server.
 ## Transfers (FR-2, FR-3)
 
@@ -89,6 +97,15 @@ All of these need a login with the `admin` role. No login gives 401 and a normal
 - **2FA reset.** `POST /admin/users/:id/disable-two-factor` turns 2FA off for a user, so someone who turned it on and has no open session can log in again.
 - **No balance editing (FR-9.4).** No route changes a balance. Money moves only through ledger transactions: transfers, reversals and initial funding.
 - **Audit (FR-9.5).** Every admin action that changes something is written to `audit_log` with the administrator as actor: `TRANSFER_REVERSED`, `ADMIN_RECONCILE`, `ADMIN_LOGIN_APPROVED`, `ADMIN_LOGIN_DENIED` and `ADMIN_2FA_DISABLED`. Reading a list is not recorded.
+
+## Balance, history, statement and notifications (FR-8, FR-10)
+
+- **Own data only (FR-8.3, NFR-10).** The `/me/...` and `/notifications` routes take the user from the login session, never from the request. Another user's wallet or notification gives the same 404 as one that does not exist.
+- **Balance (FR-8.1).** `balance_minor` is the stored balance and `ledger_balance_minor` is the sum of the wallet's ledger entries (credits minus debits). `verified` is `true` when they are equal. If it is ever `false`, tell an administrator, who can run `GET /admin/reconcile`.
+- **History (FR-8.2).** Read-only entries, newest first, paged with `before_id` and `next_before_id`. Each entry shows `direction` (`DEBIT` or `CREDIT`), `amount_minor`, `currency`, the date (`created_at`), the `status` and the `other_party` (account number and name). `status` is `COMPLETED`, `REVERSED` (a transfer that an administrator reversed) or `REVERSAL` (the entry that reversed it).
+- **Statement (FR-8.4).** `GET /me/wallets/:id/statement.csv` downloads every entry of the wallet (up to 10,000), newest first, with a header line. Amounts are positive minor units and the `direction` column tells debit from credit. A name or note that starts with `=`, `+`, `-` or `@` gets a leading apostrophe, so a spreadsheet cannot run it as a formula.
+- **Notifications (FR-10).** After a successful transfer the sender (`TRANSFER_SENT`) and the receiver (`TRANSFER_RECEIVED`) are notified, in the same database transaction as the money, so a transfer that rolls back leaves no notification. After a refused transfer (not enough money, same wallet, other currency, unknown wallet, receiver limit) only the user who started it gets a `TRANSFER_FAILED` notification. Sending the same request again with the same key does not notify twice. Texts hold only amounts, account numbers and transfer ids, never a password, a hash or a token (FR-10.3). The login approval request of FR-7 is also a notification (`LOGIN_REQUEST`).
+- **Known gap.** The first routes written for FR-1 (`POST /users`, `GET /users`, `POST /wallets`, `GET /wallets`, `GET /wallets/:id` and `GET /wallets/:id/ledger`) do not ask for a login yet. The pages must use the `/me/...` routes. Locking the older routes is planned.
 
 ## Registration and the first administrator (FR-6)
 
@@ -128,7 +145,7 @@ All of these need a login with the `admin` role. No login gives 401 and a normal
 | `src/routes/` | One file per feature; each registers its routes on the router |
 | `src/auth/` | Password hashing (scrypt) |
 | `scripts/` | Command-line tools (`create-admin.js`) |
-| `src/services/` | Database logic for each feature (users, wallets, system wallets, auth, transfers, reversals, reconciliation, admin lists) |
+| `src/services/` | Database logic for each feature (users, wallets, system wallets, auth, transfers, reversals, reconciliation, admin lists, history, notifications) |
 | `migrations/` | Database schema, one numbered file per change |
 | `test/` | Tests (`node --test`), using an in-memory database |
 | `test-support/` | Helpers shared by tests (fresh test database, insert helpers, logged-in test accounts, the worker used by the concurrency tests) |
