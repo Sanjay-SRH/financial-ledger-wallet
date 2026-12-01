@@ -1,24 +1,16 @@
 import { requireAdmin } from '../http/auth.js'
 import {
-    fail, 
-    parseCurrency,
-    parseAmountMinor, 
-    parseId,
-    parseLimit, 
-    parseOptionalId, 
-    parseText, 
-    requireObject
+    fail, parseCurrency, parseId,
+    parseLimit, parseOptionalId, parseText, requireObject
 } from '../http/validate.js'
-import { decideLoginRequest, listAllPendingLoginRequests } from '../services/auth.js'
+import {
+    decideLoginRequest, listAllPendingLoginRequests
+} from '../services/auth.js'
 import { reverseTransfer} from '../services/reversals.js'
-import { fundExistingWallet } from '../services/wallets.js'
 import { reconcileLedger } from '../services/reconcile.js'
 import {
-    disableTwoFactorForUser, 
-    listAdminTransactions, 
-    listAdminUsers,
-    listAdminWallets, 
-    listAuditLog
+    disableTwoFactorForUser, listAdminTransactions, listAdminUsers,
+    listAdminWallets, listAuditLog
 } from '../services/admin.js'
 
 // An optional query value that must be one of a fixed set, or null when absent.
@@ -28,7 +20,6 @@ function parseOptionalChoice(query, name, allowed){
     if(!allowed.includes(raw)) return fail(`${name} must be one of: ${allowed.join(', ')}`);
     return raw;
 }
-
 // An optional text value from the query string (trimmed), or null when absent or empty.
 function parseOptionalText(query, name, max){
     const raw = query.get(name);
@@ -37,7 +28,6 @@ function parseOptionalText(query, name, max){
     if(text.length > max) return fail(`${name} must be at most ${max} characters`);
     return text;
 }
-
 // Every router here starts with requireAdmin: 401 without a session, 403 for a normal user (NFR-9).
 // There is deliberately no route that edits a balance (FR-9.4).
 export function registerAdminRoutes(router, db){
@@ -50,15 +40,13 @@ export function registerAdminRoutes(router, db){
             const input = requireObject(body);
             if(input.note !== undefined && input.note !== null) note = parseText(input, 'note', {max: 200});
         }
-        return reverseTransfer(db, { adminId: admin.id, transferId, note });
+        return reverseTransfer(db, {adminId: admin.id, transferId, note});
     });
-
     // FR-5. Read only check of the books; it never repairs data/
     router.add('GET', '/admin/reconcile', ({ headers }) => {
         const admin = requireAdmin(db, headers);
         return {status: 200, body: reconcileLedger(db, {adminId: admin.id }) };
     });
-
     // FR-9.1
     router.add('GET', '/admin/users', ({ headers, query }) => {
         requireAdmin(db, headers);
@@ -72,7 +60,6 @@ export function registerAdminRoutes(router, db){
             })
         };
     });
-
     router.add('GET', '/admin/wallets', ({ headers, query }) => {
         requireAdmin(db, headers);
         const currency = query.get('currency') === null ? null : parseCurrency({currency: query.get('currency')});
@@ -88,7 +75,6 @@ export function registerAdminRoutes(router, db){
             })
         };
     });
-
     router.add('GET', '/admin/transactions', ({ headers, query }) => {
         requireAdmin(db, headers);
         return {
@@ -102,7 +88,6 @@ export function registerAdminRoutes(router, db){
             })
         };
     });
-
     // FR-9.3
     router.add('GET', '/admin/audit-log', ({ headers, query }) => {
         requireAdmin(db, headers);
@@ -116,7 +101,6 @@ export function registerAdminRoutes(router, db){
             })
         };
     });
-
     // FR-9.2: pending login requests of all users, and the decision on one of them.
     router.add('GET', '/admin/login-requests', ({ headers }) => {
         requireAdmin(db, headers);
@@ -127,7 +111,6 @@ export function registerAdminRoutes(router, db){
             }
         };
     });
-
     router.add('POST', '/admin/login-requests/:id/approve', ({ headers, params }) => {
         const admin = requireAdmin(db, headers);
         return {
@@ -135,7 +118,6 @@ export function registerAdminRoutes(router, db){
             body: decideLoginRequest(db, {userId: null, id: parseId(params.id), approve: true, adminId: admin.id})
         };
     });
-
     router.add('POST', '/admin/login-requests/:id/deny', ({ headers, params }) => {
         const admin = requireAdmin(db, headers);
         return {
@@ -143,16 +125,6 @@ export function registerAdminRoutes(router, db){
             body: decideLoginRequest(db, {userId: null, id: parseId(params.id), approve: false, adminId: admin.id})
         };
     });
-
-    // FR-1.4, FR-9.4: add money to a wallet through a ledger transaction from the system wallet
-    router.add('POST', '/admin/wallets/:id/fund',  ({ headers, params, body }) => {
-        const admin = requireAdmin(db, headers);
-        const walletId = parseId(params.id);
-        const input = requireObject(body);
-        const amountMinor = parseAmountMinor(input.amount_minor, 'amount_minor');
-        return { status: 201, body: fundExistingWallet(db,  { adminId: admin.id, walletId, amountMinor }) };
-    });
-
     // The way out of the 2FA limit in ADR-0005.
     router.add('POST', '/admin/users/:id/disable-two-factor', ({ headers, params }) => {
         const admin = requireAdmin(db, headers);
