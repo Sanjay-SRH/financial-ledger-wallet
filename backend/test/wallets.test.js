@@ -1,15 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { startApp } from '../test-support/http.js';
-import { adminRequest } from '../test-support/accounts.js';
 import { insertEntry, insertTransaction } from '../test-support/helpers.js';
 
 async function withApp(fn) {
   const app = await startApp();
-  // These routes are for administrators (NFR-9), so every request is sent as a logged-in administrator.
-  const { request } = adminRequest(app);
   try {
-    await fn({ ...app, request });
+    await fn(app);
   } finally {
     await app.close();
   }
@@ -59,6 +56,7 @@ test('POST /wallets rejects invalid input and stores nothing', () =>
     const userId = await newUser(request);
     const bad = [
       {},
+      { currency: 'INR' },
       { user_id: userId },
       { user_id: 'abc', currency: 'INR' },
       { user_id: 0, currency: 'INR' },
@@ -268,5 +266,5 @@ test('SQL injection text in input is treated as plain data', () =>
     const res = await request('POST', '/users', { name: "Robert'); DROP TABLE users;--", email: 'bobby@example.com' });
     assert.equal(res.status, 201);
     assert.equal(res.body.name, "Robert'); DROP TABLE users;--");
-    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n, 2, 'the new user and the test administrator');
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n, 1);
   }));
