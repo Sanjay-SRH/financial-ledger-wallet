@@ -1,4 +1,4 @@
-import requireAdmin from '../http/auth.js'
+import { requireAdmin } from '../http/auth.js'
 import {
     fail, parseCurrency, parseId,
     parseLimit, parseOptionalId, parseText, requireObject
@@ -6,11 +6,11 @@ import {
 import {
     decideLoginRequest, listAllPendingLoginRequests
 } from '../services/auth.js'
-import reverseTransfer from '../services/reversals.js'
-import reconcileLedger from '../services/reconcile.js'
+import { reverseTransfer} from '../services/reversals.js'
+import { reconcileLedger } from '../services/reconcile.js'
 import {
     disableTwoFactorForUser, listAdminTransactions, listAdminUsers,
-    listAdminWallets, listAuditLOg
+    listAdminWallets, listAuditLog
 } from '../services/admin.js'
 
 // An optional query value that must be one of a fixed set, or null when absent.
@@ -37,7 +37,7 @@ export function registerAdminRoutes(router, db){
         const transferId = parseId(params.id);
         let note = null;
         if(body !== undefined){
-            const input = reqireObject(body);
+            const input = requireObject(body);
             if(input.note !== undefined && input.note !== null) note = parseText(input, 'note', {max: 200});
         }
         return reverseTransfer(db, {adminId: admin.id, transferId, note});
@@ -65,7 +65,7 @@ export function registerAdminRoutes(router, db){
         const currency = query.get('currency') === null ? null : parseCurrency({currency: query.get('currency')});
         return {
             status: 200,
-            body: listAdminWallets(query, {
+            body: listAdminWallets(db, {
                 userId: parseOptionalId(query, 'user_id'),
                 currency,
                 kind: parseOptionalChoice(query, 'kind', ['user', 'system']),
@@ -93,7 +93,7 @@ export function registerAdminRoutes(router, db){
         requireAdmin(db, headers);
         return {
             status: 200,
-            body: listAuditLOg(db, {
+            body: listAuditLog(db, {
                 event: parseOptionalText(query, 'event', 60),
                 actorUserId: parseOptionalId(query, 'actor_user_id'),
                 limit: parseLimit(query, {fallback: 100, max: 500 }),
@@ -126,7 +126,7 @@ export function registerAdminRoutes(router, db){
         };
     });
     // The way out of the 2FA limit in ADR-0005.
-    router.add('POST', '/admin/login-requests/:id/disable-two-factor', ({ headers, params }) => {
+    router.add('POST', '/admin/users/:id/disable-two-factor', ({ headers, params }) => {
         const admin = requireAdmin(db, headers);
         return {
             status: 200,

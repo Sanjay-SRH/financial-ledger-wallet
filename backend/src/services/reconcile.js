@@ -36,7 +36,7 @@ export function reconcileLedger(db, {adminId}){
                 HAVING credits_minor != debits_minor ORDER BY transaction_id`
             )
             .all();
-        const ledgerBalanced = totals.total_credits_minor = totals.total_debits_minor;
+        const ledgerBalanced = totals.total_credits_minor === totals.total_debits_minor;
         const pass = ledgerBalanced && walletMismatches.length === 0 && unbalancedTransactions.length === 0;
 
         return{

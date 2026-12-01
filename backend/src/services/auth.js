@@ -173,12 +173,12 @@ export function listAllPendingLoginRequests(db){
     .immediate();
 }
 // Approve or deny a request. Only the owner may decide, and only while it is PENDING.
-export function decideLoginRequest(db, { userId, id, approve }) {
+export function decideLoginRequest(db, { userId, id, approve, adminId = null}) {
   return db
     .transaction(() => {
       const row = expireIfStale(db, id);
       // Someone else's request looks the same as one that does not exist.
-      if (!row || row.user_id !== userId) {
+      if (!row || (adminId === null && row.user_id !== userId)) {
         throw new HttpError(404, 'LOGIN_REQUEST_NOT_FOUND', 'No login request with this id');
       }
       if (row.status !== 'PENDING') {
@@ -191,7 +191,7 @@ export function decideLoginRequest(db, { userId, id, approve }) {
           event: approve ? 'ADMIN_LOGIN_APPROVED' : 'ADMIN_LOGIN_DENIED',
           actorUserId: adminId,
           subject: `login request ${id}`,
-          detail: `user${row.user_id}`
+          detail: `user ${row.user_id}`
         });
       }
       else if (!approve) writeAudit(db, { event: 'LOGIN_DENIED', actorUserId: userId, detail: `login request ${id}` });

@@ -1,5 +1,5 @@
-import { HttpError } from "../http/errors";
-import { writeAudit } from "./auth";
+import { HttpError } from "../http/errors.js";
+import { writeAudit } from "./auth.js";
 
 // The reversal as the API shows it. It runs the other way round:
 // The money goes from the receiver of the original txn back to its sender.
@@ -51,7 +51,7 @@ export function reverseTransfer(db, {adminId, transferId, note = null}){
         const receiver = db.prepare('SELECT id, balance_minor FROM wallets WHERE id = ?').get(credit.wallet_id);
         // Read inside the transaction, after the write lock is held.
         if(receiver.balance_minor < amount){
-            throw new HttpError(422, 'INSUFFICIENT FUNDS', 'The receiver no longer has enough money to give this transfer back');
+            throw new HttpError(422, 'INSUFFICIENT_FUNDS', 'The receiver no longer has enough money to give this transfer back');
         }
         if(sender.balance_minor + amount > Number.MAX_SAFE_INTEGER){
             throw new HttpError(422, 'LIMIT_EXCEEDED', 'The sender wallet cannot hold this amount');
@@ -86,6 +86,6 @@ export function reverseTransfer(db, {adminId, transferId, note = null}){
         if(err?.code === 'SQLITE_BUSY'){
             throw new HttpError(503, 'DATABASE_BUSY', 'The server is busy. Try again');
         }
-        throw error;
+        throw err;
     }
 }

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import startApp from '../test-support/http.js';
+import { startApp } from '../test-support/http.js';
 import { TEST_PASSWORD, headersFor, makeAccount } from '../test-support/accounts.js';
 
 async function withApp(fn){
@@ -12,7 +12,7 @@ async function withApp(fn){
 async function world(app){
     const admin = await makeAccount(app, {email: 'admin@example.com', role: 'admin'});
     const alice = await makeAccount(app, {email: 'alice@example.com', funding: 1000});
-    const bob = await makeAccount(app, {email: 'bob@example.com', finding: 200, currency: 'USD'});
+    const bob = await makeAccount(app, {email: 'bob@example.com', funding: 200, currency: 'USD'});
     const carol = await makeAccount(app, {email: 'carol@example.com'});
 
     const res = await app.request(

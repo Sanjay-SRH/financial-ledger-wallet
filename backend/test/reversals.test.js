@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import startApp from '../test-support/http.js';
+import { startApp } from '../test-support/http.js';
 import {headersFor, makeAccount} from '../test-support/accounts.js';
 
 async function withApp(fn){
