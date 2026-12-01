@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startApp } from '../test-support/http.js';
+import { adminRequest } from '../test-support/accounts.js';
 import { openDatabase } from '../src/db/connection.js';
 import { parseMobile, parseNewPassword } from '../src/http/account-input.js';
 
@@ -180,8 +181,9 @@ test('if the wallet cannot be created, no user is left behind', async () => {
 });
 
 test('a registered user does not appear as the system user and keeps one wallet per currency', async () => {
-  await withApp(async ({ request }) => {
-    const reg = await request('POST', '/auth/register', form());
+  await withApp(async (app) => {
+    const reg = await app.request('POST', '/auth/register', form());
+    const { request } = adminRequest(app);
     const wallets = await request('GET', `/wallets?user_id=${reg.body.user.id}`);
     assert.equal(wallets.body.wallets.length, 1);
     const users = await request('GET', '/users');

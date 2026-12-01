@@ -27,13 +27,13 @@ All bodies are JSON. Money is always an integer in minor units (paise, cents). E
 | Method and path | What it does | Success |
 | --- | --- | --- |
 | `GET /health` | Checks that the server and database are up | 200 |
-| `POST /users` | Creates a user. Body: `name`, `email` | 201 |
-| `GET /users` | Lists users. Query: `limit` (1 to 500, default 100) | 200 |
-| `GET /users/:id` | Reads one user | 200 |
-| `POST /wallets` | Creates a wallet. Body: `user_id`, `currency` (3 capital letters), optional `initial_funding_minor` | 201 |
-| `GET /wallets` | Lists wallets. Query: `user_id`, `limit` | 200 |
-| `GET /wallets/:id` | Reads one wallet with its `account_number` and `balance_minor` | 200 |
-| `GET /wallets/:id/ledger` | Ledger entries of a wallet, newest first. Query: `limit` (1 to 200, default 50), `before_id` (cursor) | 200 |
+| `POST /users` | Administrator only. Creates a user without a password (the user cannot log in). Body: `name`, `email`. People register with `POST /auth/register` | 201 |
+| `GET /users` | Administrator only. Lists users. Query: `limit` (1 to 500, default 100) | 200 |
+| `GET /users/:id` | Administrator only. Reads one user | 200 |
+| `POST /wallets` | Login needed. Opens a wallet. Body: `currency` (3 capital letters). A user opens their own wallet with a zero balance. An administrator may also send `user_id` and `initial_funding_minor` | 201 |
+| `GET /wallets` | Administrator only. Lists wallets. Query: `user_id`, `limit` | 200 |
+| `GET /wallets/:id` | Administrator only. Reads one wallet with its `account_number` and `balance_minor` | 200 |
+| `GET /wallets/:id/ledger` | Administrator only. Ledger entries of a wallet, newest first. Query: `limit` (1 to 200, default 50), `before_id` (cursor) | 200 |
 | `POST /transfers` | Moves money between two wallets of the same currency. Needs login and the header `Idempotency-Key`. Body: `from_account_number` (one of the user's own wallets), `to_account_number`, `amount_minor`, optional `note` | 201 |
 | `GET /transfers/:id` | Reads one transfer. Only the sender, the receiver and administrators can see it | 200 |
 | `POST /auth/register` | Registers a user and their first wallet. Body: `name`, `email`, `mobile`, `password` (8 to 128 characters), optional `currency` (default INR). The answer holds `user`, `wallet` and an `acknowledgement` with the account number | 201 |
@@ -52,6 +52,7 @@ All bodies are JSON. Money is always an integer in minor units (paise, cents). E
 | `POST /notifications/:id/read` | Marks one of the user's notifications as read | 200 |
 | `POST /notifications/read-all` | Marks all of the user's notifications as read | 200 |
 | `POST /transfers/:id/reverse` | Administrator only. Reverses a transfer with a new reversal transaction. Optional body: `note` | 201 |
+| `POST /admin/wallets/:id/fund` | Administrator only. Adds money to a user wallet through a ledger transaction from the system wallet. Body: `amount_minor` | 201 |
 | `GET /admin/reconcile` | Administrator only. Checks the whole ledger against the wallet balances and reports PASS or FAIL. Changes nothing | 200 |
 | `GET /admin/users` | Administrator only. Lists users. Query: `role`, `q` (text in name or email), `limit` (1 to 500), `after_id` | 200 |
 | `GET /admin/wallets` | Administrator only. Lists wallets of every kind. Query: `user_id`, `currency`, `kind` (`user` or `system`), `account_number`, `limit`, `after_id` | 200 |
@@ -94,9 +95,10 @@ All of these need a login with the `admin` role. No login gives 401 and a normal
 - **Reconciliation (FR-5).** `GET /admin/reconcile` reads the ledger and reports `status` (`PASS` or `FAIL`), the `totals` it checked, `wallet_mismatches` (every wallet whose stored balance differs from credits minus debits) and `unbalanced_transactions`. It never repairs anything. Run it after any suspicious event; it should always say PASS.
 - **Lists (FR-9.1, FR-9.3).** Users, wallets, transactions and the audit log, each with optional filters. Users and wallets are listed oldest first and paged with `after_id`; transactions and the audit log are listed newest first and paged with `before_id`. The answer holds `next_after_id` or `next_before_id`, which is `null` on the last page. Password hashes are never returned.
 - **Pending login requests (FR-9.2).** An administrator sees all pending requests and can approve or deny one. A request that has expired cannot be decided (409).
+- **Funding (FR-1.4).** A wallet starts at zero. `POST /admin/wallets/:id/fund` (or `initial_funding_minor` when an administrator creates a wallet) debits the system wallet of the currency and credits the user's wallet in one ledger transaction of type `initial_funding`, so the total across all wallets stays zero. It is audited as `ADMIN_WALLET_FUNDED`. A normal user can never fund a wallet.
 - **2FA reset.** `POST /admin/users/:id/disable-two-factor` turns 2FA off for a user, so someone who turned it on and has no open session can log in again.
 - **No balance editing (FR-9.4).** No route changes a balance. Money moves only through ledger transactions: transfers, reversals and initial funding.
-- **Audit (FR-9.5).** Every admin action that changes something is written to `audit_log` with the administrator as actor: `TRANSFER_REVERSED`, `ADMIN_RECONCILE`, `ADMIN_LOGIN_APPROVED`, `ADMIN_LOGIN_DENIED` and `ADMIN_2FA_DISABLED`. Reading a list is not recorded.
+- **Audit (FR-9.5).** Every admin action that changes something is written to `audit_log` with the administrator as actor: `TRANSFER_REVERSED`, `ADMIN_RECONCILE`, `ADMIN_LOGIN_APPROVED`, `ADMIN_LOGIN_DENIED`, `ADMIN_2FA_DISABLED`, `ADMIN_WALLET_FUNDED`, `ADMIN_WALLET_CREATED` and `ADMIN_USER_CREATED`. Reading a list is not recorded.
 
 ## Balance, history, statement and notifications (FR-8, FR-10)
 
@@ -105,7 +107,7 @@ All of these need a login with the `admin` role. No login gives 401 and a normal
 - **History (FR-8.2).** Read-only entries, newest first, paged with `before_id` and `next_before_id`. Each entry shows `direction` (`DEBIT` or `CREDIT`), `amount_minor`, `currency`, the date (`created_at`), the `status` and the `other_party` (account number and name). `status` is `COMPLETED`, `REVERSED` (a transfer that an administrator reversed) or `REVERSAL` (the entry that reversed it).
 - **Statement (FR-8.4).** `GET /me/wallets/:id/statement.csv` downloads every entry of the wallet (up to 10,000), newest first, with a header line. Amounts are positive minor units and the `direction` column tells debit from credit. A name or note that starts with `=`, `+`, `-` or `@` gets a leading apostrophe, so a spreadsheet cannot run it as a formula.
 - **Notifications (FR-10).** After a successful transfer the sender (`TRANSFER_SENT`) and the receiver (`TRANSFER_RECEIVED`) are notified, in the same database transaction as the money, so a transfer that rolls back leaves no notification. After a refused transfer (not enough money, same wallet, other currency, unknown wallet, receiver limit) only the user who started it gets a `TRANSFER_FAILED` notification. Sending the same request again with the same key does not notify twice. Texts hold only amounts, account numbers and transfer ids, never a password, a hash or a token (FR-10.3). The login approval request of FR-7 is also a notification (`LOGIN_REQUEST`).
-- **Known gap.** The first routes written for FR-1 (`POST /users`, `GET /users`, `POST /wallets`, `GET /wallets`, `GET /wallets/:id` and `GET /wallets/:id/ledger`) do not ask for a login yet. The pages must use the `/me/...` routes. Locking the older routes is planned.
+- **Older routes.** `POST /users`, `GET /users`, `GET /users/:id`, `GET /wallets`, `GET /wallets/:id` and `GET /wallets/:id/ledger` are for administrators only. The pages use the `/me/...` routes instead.
 
 ## Registration and the first administrator (FR-6)
 

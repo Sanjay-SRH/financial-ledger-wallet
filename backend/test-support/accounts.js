@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { insertUser } from "./helpers.js";
 import { createWallet } from "../src/services/wallets.js";
 import { setPassword } from "../src/services/auth.js";
@@ -24,4 +25,20 @@ export function headersFor(token, idempotencyKey) {
     const headers = { Authorization: `Bearer ${token}` };
     if (idempotencyKey !== undefined) headers['Idempotency-key'] = idempotencyKey;
     return headers;
+}
+
+// A logged-in administrator who owns no wallet, so tests of users and wallets keep their counts,
+// The session is written straight into the database (only its SHA-256 hash is stored, as in production).
+// Returns { admin: { userId, token }, request }, where request(method, path, body, options) sends
+// every call with the administrator's Authorization header
+export function adminRequest(app) {
+    const userId = insertUser(app.db, 'test-admin@example.com', 'Test Admin');
+    app.db.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(userId);
+    const token = crypto.randomBytes(32).toString('base64url');
+    app.db
+        .prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)')
+        .run(crypto.createHash('sha256').update(token).digest('hex'), userId, new Date(Date.now() + 60 * 60 * 1000).toISOString());
+    const request = (method, path, body, options = {}) =>
+    app.request(method, path, body, { ...options, headers: { ...headersFor(token), ...options.headers } });
+    return { admin: { userId, token }, request };
 }
