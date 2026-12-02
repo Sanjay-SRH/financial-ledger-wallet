@@ -12,7 +12,7 @@ export function formatDate(iso) {
 }
 
 const TYPES = { transfer: 'Transfer', initial_funding: 'Funding', reversal: 'Reversal' };
-export const typeLable = (type) => TYPES[type] ?? type;
+export const typeLabel = (type) => TYPES[type] ?? type;
 
 const STATUSES = { COMPLETED: 'Completed', REVERSED: 'Reversed', REVERSAL: 'Reversal' };
 export const statusLabel = (status) => STATUSES[status] ?? status;

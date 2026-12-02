@@ -13,7 +13,7 @@ export function pathFromHash(hash) {
 
 // Decides which page to show. A visitor who is not logged in is sent to /login, and a logged-in
 // user who opens a public page goes to the dashboard. Unknown paths give 'notfound'.
-export function resolvedRoute(path, signedIn) {
+export function resolveRoute(path, signedIn) {
     if (PRIVATE_PATHS.includes(path)) return signedIn ? path : '/login';
     if (PUBLIC_PATHS.includes(path)) return signedIn && path !== '/' ? '/dashboard' : path;
     return 'notfound';

@@ -5,7 +5,7 @@ const TEXTS = {
     UNAUTHORIZED: 'Please log in again.',
     INVALID_CREDENTIALS: 'The account number or password is wrong.',
     TOO_MANY_ATTEMPTS: 'Too many logins. Wait a few minutes and try again.',
-    INSUFFICIENT_FUNDS: 'Your balance is too for this transfer.',
+    INSUFFICIENT_FUNDS: 'Your balance is too low for this transfer.',
     SAME_AMOUNT: 'You cannot send money to the same wallet.',
     CURRENCY_MISMATCH: 'The two wallets use different currencies.',
     WALLET_NOT_FOUND: 'No wallet with this account number ws found.',
