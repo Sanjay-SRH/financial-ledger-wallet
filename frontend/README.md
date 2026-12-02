@@ -30,6 +30,12 @@ To use the app, start the backend too (`cd backend && npm start`). In developmen
 | `#/transfer` | Send money with an Idempotency-Key (FR-2) | Logged in |
 | `#/history` | Read-only list of debits and credits, with "Load more" and a CSV statement (FR-8.2, FR-8.4) | Logged in |
 | `#/security` | Two-factor switch and the login requests to approve or deny (FR-7.2) | Logged in |
+| `#/admin` | Run the ledger reconciliation and see PASS or FAIL (FR-5) | Admins |
+| `#/admin/users` | Search users, turn off a user's 2FA (FR-9.1) | Admins |
+| `#/admin/wallets` | Search wallets, add money to a user wallet (FR-1.4, FR-9.1) | Admins |
+| `#/admin/transactions` | Search transactions, reverse a transfer (FR-4, FR-9.1) | Admins |
+| `#/admin/requests` | Login requests waiting for approval (FR-9.2) | Admins |
+| `#/admin/audit` | Read-only audit log (FR-9.3) | Admins |
 
 The address after `#` picks the page, so the built files work on any static host. A visitor who opens a private page is sent to the login page. The server checks every request again, so hiding a page here is a convenience, never the protection (NFR-9).
 

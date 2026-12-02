@@ -13,6 +13,10 @@ const TEXTS = {
     IDEMPOTENCY_KEY_REUSED: 'This request was already used for a different transfer. Start the transfer again.',
     EMAIL_TAKEN: 'This email address is already registered.',
     MOBILE_TAKEN: 'This mobile number is already registered.',
+    ALREADY_REVERSED: 'This transfer was already reversed.',
+    TRANSFER_NOT_FOUND: 'This transfer no longer exists.',
+    USER_NOT_FOUND: 'This user no longer exists.',
+    FORBIDDEN: 'You do not have the right to do this.',
     LOGIN_REQUEST_CLOSED: 'This login request is already closed.',
     LOGIN_REQUEST_NOT_FOUND: 'Thislogin request no longer exists.',
 };

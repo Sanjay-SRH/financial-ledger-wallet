@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pathFromHash, resolveRoute } from './route.js';
+import { ADMIN_PATHS, pathFromHash, resolveRoute } from './route.js';
 
 describe('pathFromHash', () => {
   it('reads the path after the #', () => {
@@ -25,6 +25,14 @@ describe('resolveRoute', () => {
     expect(resolveRoute('/register', true)).toBe('/dashboard');
     expect(resolveRoute('/', true)).toBe('/');
     expect(resolveRoute('/transfer', true)).toBe('/transfer');
+  });
+
+  it('lets only an administrator open the admin pages', () => {
+    for (const path of ADMIN_PATHS) {
+      expect(resolveRoute(path, false, false)).toBe('/login');
+      expect(resolveRoute(path, true, false)).toBe('/dashboard');
+      expect(resolveRoute(path, true, true)).toBe(path);
+    }
   });
 
   it('knows an unknown path', () => {
