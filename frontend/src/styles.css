@@ -106,3 +106,10 @@ th, td { text-align: left; padding: 8px 6px; border-top: 1px solid var(--border)
   .num { text-align: left; }
 }
 small { margin-left: 6px; }
+
+.subnav { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.subnav a[aria-current='page'] { font-weight: 700; text-decoration: none; color: var(--text); }
+.filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 14px; }
+.filters label { display: flex; flex-direction: column; gap: 4px; }
+td small { display: block; }
+td .actions input { max-width: 160px; }

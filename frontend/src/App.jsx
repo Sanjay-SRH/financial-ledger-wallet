@@ -1,6 +1,13 @@
 import { useEffect } from 'react';
 import { AuthProvider, useAuth } from './auth.jsx';
 import { navigate, resolveRoute, useHashPath } from './lib/route.js';
+import AdminLayout from './pages/admin/AdminLayout.jsx';
+import AuditLog from './pages/admin/AuditLog.jsx';
+import Reconcile from './pages/admin/Reconcile.jsx';
+import Requests from './pages/admin/Requests.jsx';
+import Transactions from './pages/admin/Transactions.jsx';
+import Users from './pages/admin/Users.jsx';
+import Wallets from './pages/admin/Wallets.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import History from './pages/History.jsx';
 import Home from './pages/Home.jsx';
@@ -17,6 +24,12 @@ const PAGES = {
   '/transfer': Transfer,
   '/history': History,
   '/security': Security,
+  '/admin': Reconcile,
+  '/admin/users': Users,
+  '/admin/wallets': Wallets,
+  '/admin/transactions': Transactions,
+  '/admin/requests': Requests,
+  '/admin/audit': AuditLog,
 };
 
 const NAV = [
@@ -29,7 +42,8 @@ const NAV = [
 function Shell() {
   const { user, signOut } = useAuth();
   const path = useHashPath();
-  const route = resolveRoute(path, Boolean(user));
+  const isAdmin = user?.role === 'admin';
+  const route = resolveRoute(path, Boolean(user), isAdmin);
 
   // A redirect changes the address too, so the address always shows the page that is open.
   useEffect(() => {
@@ -48,6 +62,11 @@ function Shell() {
                 {label}
               </a>
             ))}
+            {isAdmin && (
+              <a href="#/admin" aria-current={route.startsWith('/admin') ? 'page' : undefined}>
+                Admin
+              </a>
+            )}
             <button type="button" className="link" onClick={async () => { await signOut(); navigate('/login'); }}>
               Log out
             </button>
@@ -55,7 +74,11 @@ function Shell() {
         )}
       </header>
       <main>
-        {Page ? (
+        {Page && route.startsWith('/admin') ? (
+          <AdminLayout path={route}>
+            <Page />
+          </AdminLayout>
+        ) : Page ? (
           <Page />
         ) : (
           <section className="card">

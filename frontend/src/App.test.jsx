@@ -4,16 +4,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App.jsx';
 import { ApiError } from './api/client.js';
 import { loadSession } from './lib/session.js';
-import { WALLET_INR, renderPage } from './test-utils.jsx';
+import { ADMIN, WALLET_INR, renderPage } from './test-utils.jsx';
 
 vi.mock('./api/client.js', async (original) => ({
   ...(await original()),
   getHealth: vi.fn(),
+  adminReconcile: vi.fn(),
+  adminUsers: vi.fn(),
   getMyWallets: vi.fn(),
   getHistory: vi.fn(),
   logout: vi.fn(),
 }));
-const { getHealth, getMyWallets, getHistory, logout } = await import('./api/client.js');
+const { getHealth, getMyWallets, getHistory, logout, adminUsers } = await import('./api/client.js');
 
 const go = (hash) => act(async () => { window.location.hash = hash; });
 
@@ -70,6 +72,31 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
     expect(screen.getByText('Your session ended. Please log in again.')).toBeInTheDocument();
     expect(loadSession()).toBeNull();
+  });
+
+  it('shows the Admin link and the console to an administrator', async () => {
+    adminUsers.mockResolvedValue({ users: [], next_after_id: null });
+    renderPage(<App />, { user: ADMIN });
+    await go('/admin/users');
+    expect(await screen.findByRole('heading', { name: 'Admin console' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Admin' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Admin' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Users' })).toBeInTheDocument();
+  });
+
+  it('keeps a normal user out of the console: no Admin link, and the address leads to the dashboard', async () => {
+    renderPage(<App />);
+    await go('/admin/users');
+    expect(await screen.findByText('Hello, Alice')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Admin' })).toBeNull();
+    expect(adminUsers).not.toHaveBeenCalled();
+    await waitFor(() => expect(window.location.hash).toBe('#/dashboard'));
+  });
+
+  it('sends a visitor from the console to the login page', async () => {
+    renderPage(<App />, { signedIn: false });
+    await go('/admin');
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
   });
 
   it('shows a page for an unknown address', async () => {

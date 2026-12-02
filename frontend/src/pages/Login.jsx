@@ -21,7 +21,7 @@ export default function Login({ pollMs = 2000 }) {
   async function finish(session) {
     const user = await getMe(session.token);
     signIn({ token: session.token, user });
-    navigate('/dashboard');
+    navigate(user.role === 'admin' ? '/admin' : '/dashboard');
   }
 
   async function submit(event) {
