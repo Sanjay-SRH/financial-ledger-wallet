@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { getHealth } from '../api/client.js';
+import { useAuth } from '../auth.jsx';
 
-// Welcome page. It also checks that the frontend can reach the backend.
+// Welcome page (SRS 3.1: Register and Login buttons). It also checks that the frontend can reach the backend.
 export default function Home() {
+  const { user } = useAuth();
   const [status, setStatus] = useState({ state: 'loading' });
 
   useEffect(() => {
@@ -18,7 +20,17 @@ export default function Home() {
   return (
     <section className="card">
       <h2>Welcome</h2>
-      <p>Send money, keep a ledger, and check every balance. More pages are coming.</p>
+      <p>Send money, keep a ledger, and check every balance.</p>
+      <p className="actions">
+        {user ? (
+          <a className="button" href="#/dashboard">Go to your dashboard</a>
+        ) : (
+          <>
+            <a className="button" href="#/register">Register</a>
+            <a className="button secondary" href="#/login">Log in</a>
+          </>
+        )}
+      </p>
       <p className="status" data-state={status.state}>
         Backend:{' '}
         {status.state === 'loading' && 'checking...'}

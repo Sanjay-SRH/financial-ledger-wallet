@@ -1,7 +1,7 @@
-// Handles all communication with the backend.
+// The one place that talks to the backend. Pages call these functions, never fetch() directly.
 
-// Vite forwards /api requests to the backend during development.
-// Set VITE_API_BASE to configure the backend URL in production.
+// In development Vite forwards /api to the backend (see vite.config.js).
+// For a production build set VITE_API_BASE to the backend address.
 const BASE = import.meta.env?.VITE_API_BASE ?? '/api';
 
 export class ApiError extends Error {
@@ -13,32 +13,102 @@ export class ApiError extends Error {
   }
 }
 
-// Sends a request and returns the parsed response.
-export async function request(path, { method = 'GET', body, headers = {} } = {}) {
-  const res = await fetch(`${BASE}${path}`, {
-    method,
-    headers: { ...(body !== undefined && { 'Content-Type': 'application/json' }), ...headers },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+// Sends the request. A network failure (server down, no connection) becomes an ApiError with
+// status 0, so pages handle one kind of error only.
+async function send(path, { method = 'GET', body, headers = {}, token } = {}) {
+  try {
+    return await fetch(`${BASE}${path}`, {
+      method,
+      headers: {
+        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        ...(token && { Authorization: `Bearer ${token}` }),
+        ...headers,
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new ApiError(0, 'NETWORK_ERROR', 'Cannot reach the server');
+  }
+}
 
-  const text = await res.text();
+// The backend reports errors as { error: { code, message } }, which becomes an ApiError.
+async function failure(res, text) {
   let data = null;
   try {
     data = text ? JSON.parse(text) : null;
   } catch {
-    // not JSON, handled below
+    // not JSON, the generic message below is used
   }
-
-  if (!res.ok) {
-    const err = data?.error;
-    throw new ApiError(res.status, err?.code ?? 'unknown_error', err?.message ?? `Request failed (${res.status})`);
-  }
-  return data;
+  const err = data?.error;
+  return new ApiError(res.status, err?.code ?? 'unknown_error', err?.message ?? `Request failed (${res.status})`);
 }
 
-// Reuse the same key only when retrying the same transfer.
+// Returns the parsed JSON of a successful answer.
+export async function request(path, options = {}) {
+  const res = await send(path, options);
+  const text = await res.text();
+  if (!res.ok) throw await failure(res, text);
+  try {
+    return text ? JSON.parse(text) : null;
+  } catch {
+    throw new ApiError(res.status, 'unknown_error', 'The server sent an answer that is not JSON');
+  }
+}
+
+// A new random key for one logical transfer. Reuse the same key only when retrying that transfer.
 export function newIdempotencyKey() {
   return crypto.randomUUID();
 }
 
+const query = (params) => {
+  const search = new URLSearchParams();
+  for (const [name, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null) search.set(name, String(value));
+  }
+  const text = search.toString();
+  return text ? `?${text}` : '';
+};
+
 export const getHealth = () => request('/health');
+
+// Registration and login (FR-6, FR-7)
+export const register = ({ name, email, mobile, password, currency }) =>
+  request('/auth/register', { method: 'POST', body: { name, email, mobile, password, currency } });
+export const login = ({ accountNumber, password }) =>
+  request('/auth/login', { method: 'POST', body: { account_number: accountNumber, password } });
+export const pollLoginRequest = ({ id, pollToken }) =>
+  request(`/auth/login-requests/${id}/poll`, { method: 'POST', body: { poll_token: pollToken } });
+export const logout = (token) => request('/auth/logout', { method: 'POST', token });
+export const getMe = (token) => request('/auth/me', { token });
+
+// Security: 2FA switch and the login requests of this user (FR-7.2)
+export const setTwoFactor = (token, enabled) => request('/auth/two-factor', { method: 'POST', body: { enabled }, token });
+export const getLoginRequests = (token) => request('/auth/login-requests', { token });
+export const decideLoginRequest = (token, id, approve) =>
+  request(`/auth/login-requests/${id}/${approve ? 'approve' : 'deny'}`, { method: 'POST', token });
+
+// Wallets, history and transfers (FR-8, FR-2)
+export const getMyWallets = (token) => request('/me/wallets', { token });
+export const getHistory = (token, walletId, { limit, beforeId } = {}) =>
+  request(`/me/wallets/${walletId}/history${query({ limit, before_id: beforeId })}`, { token });
+export const createTransfer = (token, idempotencyKey, { fromAccountNumber, toAccountNumber, amountMinor, note }) =>
+  request('/transfers', {
+    method: 'POST',
+    token,
+    headers: { 'Idempotency-Key': idempotencyKey },
+    body: {
+      from_account_number: fromAccountNumber,
+      to_account_number: toAccountNumber,
+      amount_minor: amountMinor,
+      ...(note ? { note } : {}),
+    },
+  });
+
+// The CSV statement (FR-8.4). Returns { filename, text } so the page can offer it as a download.
+export async function getStatement(token, walletId) {
+  const res = await send(`/me/wallets/${walletId}/statement.csv`, { token });
+  const text = await res.text();
+  if (!res.ok) throw await failure(res, text);
+  const match = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '');
+  return { filename: match ? match[1] : 'statement.csv', text };
+}

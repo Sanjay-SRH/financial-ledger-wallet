@@ -1,0 +1,80 @@
+import { act, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import App from './App.jsx';
+import { ApiError } from './api/client.js';
+import { loadSession } from './lib/session.js';
+import { WALLET_INR, renderPage } from './test-utils.jsx';
+
+vi.mock('./api/client.js', async (original) => ({
+  ...(await original()),
+  getHealth: vi.fn(),
+  getMyWallets: vi.fn(),
+  getHistory: vi.fn(),
+  logout: vi.fn(),
+}));
+const { getHealth, getMyWallets, getHistory, logout } = await import('./api/client.js');
+
+const go = (hash) => act(async () => { window.location.hash = hash; });
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  getHealth.mockResolvedValue({ status: 'ok' });
+  getMyWallets.mockResolvedValue({ wallets: [WALLET_INR] });
+  getHistory.mockResolvedValue({ entries: [], next_before_id: null });
+  logout.mockResolvedValue({});
+});
+
+describe('App', () => {
+  it('shows the welcome page with Register and Log in to a visitor', async () => {
+    renderPage(<App />, { signedIn: false });
+    expect(await screen.findByRole('link', { name: 'Register' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Log in' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation')).toBeNull();
+  });
+
+  it('sends a visitor from every private page to the login page', async () => {
+    renderPage(<App />, { signedIn: false });
+    for (const path of ['/dashboard', '/transfer', '/history', '/security']) {
+      await go(path);
+      expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+      await waitFor(() => expect(window.location.hash).toBe('#/login'));
+    }
+    expect(getMyWallets).not.toHaveBeenCalled();
+  });
+
+  it('shows the menu to a logged-in user and sends login to the dashboard', async () => {
+    renderPage(<App />);
+    await go('/login');
+    expect(await screen.findByText('Hello, Alice')).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/dashboard');
+  });
+
+  it('logs out on the server and on the device, then shows the login page', async () => {
+    renderPage(<App />);
+    await go('/dashboard');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Log out' }));
+
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+    expect(logout).toHaveBeenCalledWith('tok');
+    expect(loadSession()).toBeNull();
+  });
+
+  it('when the server says the session ended (401) the user is sent to login with a notice', async () => {
+    getMyWallets.mockRejectedValue(new ApiError(401, 'UNAUTHORIZED', 'Login required'));
+    renderPage(<App />);
+    await go('/dashboard');
+
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+    expect(screen.getByText('Your session ended. Please log in again.')).toBeInTheDocument();
+    expect(loadSession()).toBeNull();
+  });
+
+  it('shows a page for an unknown address', async () => {
+    renderPage(<App />, { signedIn: false });
+    await go('/admin/secret');
+    expect(await screen.findByText('Page not found')).toBeInTheDocument();
+  });
+});
