@@ -6,3 +6,4 @@ All notable changes to this project are recorded here. Format follows Keep a Cha
 
 ### Added
 - Repository skeleton, README, AGENTS.md, branching strategy and GitHub templates.
+- Agent skills in `/claude/skills/`: simulate-transfer (SK-1), local-check (SK-2), brain-ingest, brain-refine and brain-query (SK-3).

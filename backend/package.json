@@ -12,7 +12,8 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test",
-    "create-admin": "node scripts/create-admin.js"
+    "create-admin": "node scripts/create-admin.js",
+    "simulate-transfer": "node scripts/simulate-transfer.js"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0"
