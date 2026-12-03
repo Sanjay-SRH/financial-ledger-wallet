@@ -20,5 +20,13 @@ Status: `Not started`, `Schema only`, `In progress`, `Done` (Done needs a passin
 | NFR-9 | Administrator rights are checked on the server | - | - | `backend/test/admin.test.js`, `backend/test/access.test.js` | - | [session-management](../brain/resources/session-management.md) | Done |
 | NFR-10 | A user reaches only their own wallets and data | - | - | `backend/test/history.test.js`, `backend/test/notifications.test.js`, `backend/test/access.test.js` | - | [session-management](../brain/resources/session-management.md) | Done |
 | NFR-12 | Money as integer minor units | - | - | `backend/test/transfers.test.js` (exact amounts), `backend/test/validate.test.js`, `frontend/src/lib/money.test.js`, `frontend/src/pages/Transfer.test.jsx` | - | [integer-minor-units](../brain/resources/integer-minor-units.md) | Partly done |
-| PR-2 | CI on every PR | - | - | CI workflow `.github/workflows/ci.yml` | - | - | Done |
+| PR-2 | CI on every PR | - | - | CI workflow `.github/workflows/ci.yml`, `scripts/check-skills.mjs` | SK-2 | - | Done |
 | PR-3 | Traceability matrix | - | - | - | - | [requirements-traceability](../brain/resources/requirements-traceability.md), ADR-0004 | In progress |
+
+## Agent skills (SK)
+
+| Skill | Requirement | Issue | Files | Test | Brain notes |
+| --- | --- | --- | --- | --- | --- |
+| SK-1 simulate-transfer | Two wallets, idempotent transfer, two concurrent transfers, reconciliation, summary | #13 | `.claude/skills/simulate-transfer/SKILL.md`, `backend/scripts/simulate-transfer.js` | `backend/test/simulate.test.js` | [idempotency-keys](../brain/resources/idempotency-keys.md), [testing-concurrent-transfers](../brain/resources/testing-concurrent-transfers.md) |
+| SK-2 local-check | Build, tests, start server, one read-only call, PASS or FAIL | #18 | `.claude/skills/local-check/SKILL.md`, `scripts/local-check.mjs` | run by hand, and the steps are the CI steps | [testing-concurrent-transfers](../brain/resources/testing-concurrent-transfers.md) |
+| SK-3 brain-ingest, brain-refine, brain-query | Maintain the second brain, every skill cites a note | #26 | `.claude/skills/brain-ingest/`, `brain-refine/`, `brain-query/` | `node scripts/check-skills.mjs` in CI | [requirements-traceability](../brain/resources/requirements-traceability.md) |

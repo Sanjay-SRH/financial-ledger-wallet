@@ -17,6 +17,7 @@ Run these inside the `backend/` folder.
 | `npm start` | Applies pending migrations and starts the API on port 3000 |
 | `npm run dev` | Same as start, restarting when files change |
 | `npm run create-admin` | Creates an administrator (see Registration below) |
+| `npm run simulate-transfer` | Checks transfers on a running server (the simulate-transfer skill) |
 
 Check that it runs: start the server, then open `http://localhost:3000/health`. It returns `{"status":"ok"}`.
 
@@ -146,7 +147,7 @@ All of these need a login with the `admin` role. No login gives 401 and a normal
 | `src/http/` | Minimal router, the standard error format, input validation (`validate.js`, `account-input.js`) and the login checks `requireUser` and `requireAdmin` (`auth.js`) |
 | `src/routes/` | One file per feature; each registers its routes on the router |
 | `src/auth/` | Password hashing (scrypt) |
-| `scripts/` | Command-line tools (`create-admin.js`) |
+| `scripts/` | Command-line tools (`create-admin.js`, `simulate-transfer.js`) |
 | `src/services/` | Database logic for each feature (users, wallets, system wallets, auth, transfers, reversals, reconciliation, admin lists, history, notifications) |
 | `migrations/` | Database schema, one numbered file per change |
 | `test/` | Tests (`node --test`), using an in-memory database |
