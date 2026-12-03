@@ -22,3 +22,4 @@ Every ingest, refine and query run is recorded here, newest at the bottom.
 | 2026-12-01 | Sanjay Kumar | Queried notes while locking the early user and wallet routes and adding admin funding (FR-1, NFR-9, NFR-10) | [[session-management]], [[wallet-and-account-design]], [[double-entry-bookkeeping]] |
 | 2026-12-02 | Siddharth | Queried notes while building the sign-up, login, dashboard, transfer and history pages (FR-2, FR-6, FR-7, FR-8) | [[integer-minor-units]], [[idempotency-keys]], [[session-management]] |
 | 2026-12-02 | Aakash | Queried notes while building the admin console pages for users, wallets, transactions, reversals, reconciliation and the audit log (FR-4, FR-5, FR-9) | [[immutable-ledger-and-reversals]], [[double-entry-bookkeeping]], [[session-management]] |
+| 2026-12-03 | Alekhya | Queried notes while building the notification bell and notifications page (FR-10) | [[in-app-notifications]], [[session-management]], [[input-validation]] |

@@ -29,6 +29,7 @@ To use the app, start the backend too (`cd backend && npm start`). In developmen
 | `#/dashboard` | Balance of each wallet and recent activity (FR-8.1) | Logged in |
 | `#/transfer` | Send money with an Idempotency-Key (FR-2) | Logged in |
 | `#/history` | Read-only list of debits and credits, with "Load more" and a CSV statement (FR-8.2, FR-8.4) | Logged in |
+| `#/notifications` | Messages about transfers and logins, mark as read; the bell in the menu shows the unread number (FR-10.2) | Logged in |
 | `#/security` | Two-factor switch and the login requests to approve or deny (FR-7.2) | Logged in |
 | `#/admin` | Run the ledger reconciliation and see PASS or FAIL (FR-5) | Admins |
 | `#/admin/users` | Search users, turn off a user's 2FA (FR-9.1) | Admins |
