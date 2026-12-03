@@ -1,4 +1,4 @@
-import { createContest, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { getNotifications } from '../api/client.js';
 import { useAuth } from '../auth.jsx';
 // Keeps the number of unread notifications for the bell (FR-10.2). The server has no push channel,
