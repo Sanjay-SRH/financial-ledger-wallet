@@ -11,7 +11,7 @@ describe('pathFromHash', () => {
 
 describe('resolveRoute', () => {
   it('sends a visitor who is not logged in to the login page from every private page', () => {
-    for (const path of ['/dashboard', '/transfer', '/history', '/security']) {
+    for (const path of ['/dashboard', '/transfer', '/history', '/notifications', '/security']) {
       expect(resolveRoute(path, false)).toBe('/login');
     }
   });

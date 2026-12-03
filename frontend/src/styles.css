@@ -113,3 +113,11 @@ small { margin-left: 6px; }
 .filters label { display: flex; flex-direction: column; gap: 4px; }
 td small { display: block; }
 td .actions input { max-width: 160px; }
+
+.bell { display: inline-flex; align-items: center; gap: 6px; }
+.badge { background: var(--accent); color: var(--accent-text); border-radius: 999px; padding: 0 7px; font-size: 0.75rem; font-weight: 700; }
+.check { display: inline-flex; align-items: center; gap: 6px; }
+ul.notifications { list-style: none; margin: 0; padding: 0; }
+ul.notifications li { padding: 10px 0; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+ul.notifications li p { margin: 0; flex: 1 1 100%; }
+ul.notifications li.read { color: var(--muted); }

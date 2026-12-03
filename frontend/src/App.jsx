@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { AuthProvider, useAuth } from './auth.jsx';
+import NotificationBell from './components/NotificationBell.jsx';
+import { NotificationsProvider } from './lib/notifications.jsx';
 import { navigate, resolveRoute, useHashPath } from './lib/route.js';
 import AdminLayout from './pages/admin/AdminLayout.jsx';
 import AuditLog from './pages/admin/AuditLog.jsx';
@@ -12,6 +14,7 @@ import Dashboard from './pages/Dashboard.jsx';
 import History from './pages/History.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
+import Notifications from './pages/Notifications.jsx';
 import Register from './pages/Register.jsx';
 import Security from './pages/Security.jsx';
 import Transfer from './pages/Transfer.jsx';
@@ -23,6 +26,7 @@ const PAGES = {
   '/dashboard': Dashboard,
   '/transfer': Transfer,
   '/history': History,
+  '/notifications': Notifications,
   '/security': Security,
   '/admin': Reconcile,
   '/admin/users': Users,
@@ -62,6 +66,7 @@ function Shell() {
                 {label}
               </a>
             ))}
+            <NotificationBell current={route === '/notifications'} />
             {isAdmin && (
               <a href="#/admin" aria-current={route.startsWith('/admin') ? 'page' : undefined}>
                 Admin
@@ -94,7 +99,9 @@ function Shell() {
 export default function App() {
   return (
     <AuthProvider>
-      <Shell />
+      <NotificationsProvider>
+        <Shell />
+      </NotificationsProvider>
     </AuthProvider>
   );
 }

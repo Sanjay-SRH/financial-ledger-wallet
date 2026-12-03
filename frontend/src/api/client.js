@@ -89,6 +89,10 @@ export const decideLoginRequest = (token, id, approve) =>
 
 // Wallets, history and transfers (FR-8, FR-2)
 export const getMyWallets = (token) => request('/me/wallets', { token });
+export const getNotifications = (token, { unread, limit, beforeId } = {}) =>
+  request(`/notifications${query({ unread: unread ? 'true' : undefined, limit, before_id: beforeId })}`, { token });
+export const markNotificationRead = (token, id) => request(`/notifications/${id}/read`, { method: 'POST', token });
+export const markAllNotificationsRead = (token) => request('/notifications/read-all', { method: 'POST', token });
 export const getHistory = (token, walletId, { limit, beforeId } = {}) =>
   request(`/me/wallets/${walletId}/history${query({ limit, before_id: beforeId })}`, { token });
 export const createTransfer = (token, idempotencyKey, { fromAccountNumber, toAccountNumber, amountMinor, note }) =>
@@ -113,21 +117,22 @@ export async function getStatement(token, walletId) {
   return { filename: match ? match[1] : 'statement.csv', text };
 }
 
+// Administrator calls (FR-4, FR-5, FR-9). The server checks the role on every one of them (NFR-9).
 export const adminReconcile = (token) => request('/admin/reconcile', { token });
-export const adminUsers = (token, {role, q, afterId, limit } = {}) =>
-  request(`/admin/users4${query({role, q, after_id: afterId, limit })}`, {token});
-export const adminWallets = (token, {currency, kind, accountNumber, afterId, limit} = {}) =>
-  request(`/admin/wallets${query({ currency, kind, account_number: accountNumber, after_id: afterId, limit })}`, {token});
-export const adminTransactions = (token, {type, accountNumber, beforeId, limit} = {}) =>
-  request(`/admin/transactions${query({ type, account_number: accountNumber, before_id: beforeId, limit })}`, {token});
-export const adminAuditLog = (token, {event , beforeId, limit} = {}) =>
-  request(`/admin/audit-log${query({ event, before_id: beforeId, limit})}`, {token});
-export const adminLoginRequests = (token) => request('/admin/login-requests', {token});
+export const adminUsers = (token, { role, q, afterId, limit } = {}) =>
+  request(`/admin/users${query({ role, q, after_id: afterId, limit })}`, { token });
+export const adminWallets = (token, { currency, kind, accountNumber, afterId, limit } = {}) =>
+  request(`/admin/wallets${query({ currency, kind, account_number: accountNumber, after_id: afterId, limit })}`, { token });
+export const adminTransactions = (token, { type, accountNumber, beforeId, limit } = {}) =>
+  request(`/admin/transactions${query({ type, account_number: accountNumber, before_id: beforeId, limit })}`, { token });
+export const adminAuditLog = (token, { event, beforeId, limit } = {}) =>
+  request(`/admin/audit-log${query({ event, before_id: beforeId, limit })}`, { token });
+export const adminLoginRequests = (token) => request('/admin/login-requests', { token });
 export const adminDecideLoginRequest = (token, id, approve) =>
-  request(`/admin/login-requests/${id}/${approve ? 'approve' : 'deny'}`, { method: 'POST', token});
+  request(`/admin/login-requests/${id}/${approve ? 'approve' : 'deny'}`, { method: 'POST', token });
 export const adminFundWallet = (token, walletId, amountMinor) =>
-  request(`/admin/wallets/${walletId}/fund`, {method: 'POST', token, body: {amount_minor: amountMinor}});
+  request(`/admin/wallets/${walletId}/fund`, { method: 'POST', token, body: { amount_minor: amountMinor } });
 export const adminReverseTransfer = (token, transferId, note) =>
-  request(`/transfers/${transferId}/reverse`, {method: 'POST', token, ...(note ? {body: {note}} : {})});
+  request(`/transfers/${transferId}/reverse`, { method: 'POST', token, ...(note ? { body: { note } } : {}) });
 export const adminDisableTwoFactor = (token, userId) =>
-  request(`/admin/users/${userId}/disable-two-factor`, {method: 'POST', token});
+  request(`/admin/users/${userId}/disable-two-factor`, { method: 'POST', token });

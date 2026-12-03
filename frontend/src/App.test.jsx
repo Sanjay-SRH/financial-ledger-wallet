@@ -11,17 +11,19 @@ vi.mock('./api/client.js', async (original) => ({
   getHealth: vi.fn(),
   adminReconcile: vi.fn(),
   adminUsers: vi.fn(),
+  getNotifications: vi.fn(),
   getMyWallets: vi.fn(),
   getHistory: vi.fn(),
   logout: vi.fn(),
 }));
-const { getHealth, getMyWallets, getHistory, logout, adminUsers } = await import('./api/client.js');
+const { getHealth, getNotifications, getMyWallets, getHistory, logout, adminUsers } = await import('./api/client.js');
 
 const go = (hash) => act(async () => { window.location.hash = hash; });
 
 beforeEach(() => {
   vi.clearAllMocks();
   getHealth.mockResolvedValue({ status: 'ok' });
+  getNotifications.mockResolvedValue({ notifications: [], unread_count: 0, next_before_id: null });
   getMyWallets.mockResolvedValue({ wallets: [WALLET_INR] });
   getHistory.mockResolvedValue({ entries: [], next_before_id: null });
   logout.mockResolvedValue({});
@@ -37,7 +39,7 @@ describe('App', () => {
 
   it('sends a visitor from every private page to the login page', async () => {
     renderPage(<App />, { signedIn: false });
-    for (const path of ['/dashboard', '/transfer', '/history', '/security']) {
+    for (const path of ['/dashboard', '/transfer', '/history', '/notifications', '/security']) {
       await go(path);
       expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
       await waitFor(() => expect(window.location.hash).toBe('#/login'));
@@ -97,6 +99,21 @@ describe('App', () => {
     renderPage(<App />, { signedIn: false });
     await go('/admin');
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+  });
+
+  it('shows the bell with the number of unread notifications', async () => {
+    getNotifications.mockResolvedValue({ notifications: [], unread_count: 3, next_before_id: null });
+    renderPage(<App />);
+    await go('/dashboard');
+    expect(await screen.findByRole('link', { name: 'Notifications, 3 unread' })).toHaveAttribute('href', '#/notifications');
+    expect(getNotifications).toHaveBeenCalledWith('tok', { unread: true, limit: 1 });
+  });
+
+  it('shows no bell to a visitor and asks the server nothing', async () => {
+    renderPage(<App />, { signedIn: false });
+    expect(await screen.findByRole('link', { name: 'Register' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Notifications/ })).toBeNull();
+    expect(getNotifications).not.toHaveBeenCalled();
   });
 
   it('shows a page for an unknown address', async () => {
