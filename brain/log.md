@@ -24,3 +24,4 @@ Every ingest, refine and query run is recorded here, newest at the bottom.
 | 2026-12-02 | Aakash | Queried notes while building the admin console pages for users, wallets, transactions, reversals, reconciliation and the audit log (FR-4, FR-5, FR-9) | [[immutable-ledger-and-reversals]], [[double-entry-bookkeeping]], [[session-management]] |
 | 2026-12-03 | Alekhya | Queried notes while building the notification bell and notifications page (FR-10) | [[in-app-notifications]], [[session-management]], [[input-validation]] |
 | 2026-12-03 | Sanjay Kumar | Queried notes while writing the agent skills simulate-transfer, local-check and the three brain skills (SK-1, SK-2, SK-3) | [[idempotency-keys]], [[testing-concurrent-transfers]], [[requirements-traceability]] |
+| 2026-12-03 | Siddharth | Queried notes while writing the user guide (FR-2, FR-6, FR-7, FR-8, FR-9, FR-10) | [[idempotency-keys]], [[session-management]], [[in-app-notifications]] |
