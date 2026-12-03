@@ -6,8 +6,8 @@ export default function NotificationBell({ current }) {
     const label = unread === 0 ? 'Notifications' : `Notifications, ${unread} unread`;
     return (
         <a href="#/notifications" aria-label={label} aria-current={current ? 'page' : undefined} className="bell">
-            <span aria-hidden="true">Notification</span>
-            {unread > o && (
+            <span aria-hidden="true">Notifications</span>
+            {unread > 0 && (
                 <span className="badge" aria-hidden="true">
                     {unread > 99 ? '99+' : unread}
                 </span>
