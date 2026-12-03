@@ -4,9 +4,9 @@ import { useAuth } from '../auth.jsx';
 // Keeps the number of unread notifications for the bell (FR-10.2). The server has no push channel,
 // so the count is asked again every few seconds while someone is logged in.
 
-const NotificationsContext = createContest({ unread: 0, refresh: () => {} });
+const NotificationsContext = createContext({ unread: 0, refresh: () => {} });
 
-export function NotificationsProvider({ children, pollMs = 15000  }) {
+export function NotificationsProvider({ children, pollMs = 15000 }) {
     const { token, sessionEnded } = useAuth();
     const [unread, setUnread] = useState(0);
 
