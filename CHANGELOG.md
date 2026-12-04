@@ -2,7 +2,6 @@
 
 All notable changes to this project are recorded here. Format follows Keep a Changelog.
 
-## [Unreleased]
 
 ### Fixed
 - The login limit could be bypassed with parallel requests: attempts are now counted before the password is checked (NFR-11).
@@ -28,3 +27,5 @@ First release. Every requirement in `docs/traceability.md` is done
 - Repository skeleton, README, AGENTS.md, branching strategy and GitHub templates.
 - User guide (`docs/USER_GUIDE.md`) and setup steps in the README.
 - Agent skills in `/claude/skills/`: simulate-transfer (SK-1), local-check (SK-2), brain-ingest, brain-refine and brain-query (SK-3).
+
+## [1.0.0] - 2025-12-05

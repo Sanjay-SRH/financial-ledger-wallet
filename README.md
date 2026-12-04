@@ -34,7 +34,7 @@ Short version: `cd backend && npm ci && npm start`, create an administrator with
 
 ## Releases
 
-Current version: 0.1.0. See [CHANGELOG.md](CHANGELOG.md) and [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
+Current version: 1.0.0. See [CHANGELOG.md](CHANGELOG.md) and [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
 
 ## Workflow
 
