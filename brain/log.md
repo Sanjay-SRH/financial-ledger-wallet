@@ -27,3 +27,6 @@ Every ingest, refine and query run is recorded here, newest at the bottom.
 | 2026-12-03 | Siddharth | Queried notes while writing the user guide (FR-2, FR-6, FR-7, FR-8, FR-9, FR-10) | [[idempotency-keys]], [[session-management]], [[in-app-notifications]] |
 | 2026-12-03 | Aakash | Queried notes while closing the traceability matrix and preparing release v0.1.0 | [[requirements-traceability]], [[double-entry-bookkeeping]], [[integer-minor-units]] |
 | 2026-12-04 | Sanjay Kumar | Queried notes while fixing the review findings on login limits, idempotency key scope and mobile numbers | [[idempotency-keys]], [[session-management]], [[testing-concurrent-transfers]] |
+| 2026-12-04 | Aakash | Ingested the Stage 2, 3 and 4 review notes into inbox (brain-ingest, evaluation E-3) | [[stage-2-review]], [[stage-3-review]], [[stage-4-review]] |
+| 2026-12-04 | Aakash | Refined the three review notes from inbox to projects, added them to the index and linked them from the Stage 1 review (brain-refine, E-3) | [[index]], [[stage-1-review]], [[stage-2-review]], [[stage-3-review]], [[stage-4-review]] |
+| 2026-12-04 | Aakash | Queried "why can a retried transfer not charge twice?" for the skill evaluation (brain-query, E-3) | [[idempotency-keys]], [[testing-concurrent-transfers]] |

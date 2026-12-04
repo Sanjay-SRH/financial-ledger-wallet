@@ -2,7 +2,7 @@ const LINKS = [
     ['/admin', 'Reconciliation'],
     ['/admin/users', 'Users'],
     ['/admin/wallets', 'Wallets'],
-    ['/admin/transactions', 'transactions'],
+    ['/admin/transactions', 'Transactions'],
     ['/admin/requests', 'Login requests'],
     ['/admin/audit', 'Audit log']
 ];
