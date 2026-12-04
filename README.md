@@ -8,8 +8,8 @@ A digital wallet backend with a tamper-evident double-entry ledger, idempotent t
 | --- | --- | --- |
 | 1 | Sanjay Kumar Tamminani | IMT2024056 |
 | 2 | Kenche Siddharth | BT2024265 |
-| 3 | Attluri Aakash | BT2024208 |
-| 4 | Vemulapalli Alekhaya | BT2024150 |
+| 3 | Attuluri Aakash | BT2024208 |
+| 4 | Vemulapalli Alekhya | BT2024150 |
 
 ## Tech stack
 
@@ -31,6 +31,10 @@ A digital wallet backend with a tamper-evident double-entry ledger, idempotent t
 ## Getting started
 
 Short version: `cd backend && npm ci && npm start`, create an administrator with `npm run create-admin`, then `cd frontend && npm ci && npm run dev` and open http://localhost:5173. Full steps, and how to use every page, are in the [user guide](docs/USER_GUIDE.md).
+
+## Releases
+
+Current version: 0.1.0. See [CHANGELOG.md](CHANGELOG.md) and [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
 
 ## Workflow
 
