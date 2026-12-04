@@ -22,11 +22,15 @@ Status: `Not started`, `Schema only`, `In progress`, `Done` (Done needs a passin
 | NFR-12 | Money as integer minor units | - | - | `backend/test/transfers.test.js` (exact amounts), `backend/test/validate.test.js`, `frontend/src/lib/money.test.js`, `frontend/src/pages/Transfer.test.jsx` | - | [integer-minor-units](../brain/resources/integer-minor-units.md) | Done |
 | PR-2 | CI on every PR | - | - | CI workflow `.github/workflows/ci.yml`, `scripts/check-skills.mjs` | SK-2 | - | Done |
 | PR-3 | Traceability matrix | - | - | - | - | [requirements-traceability](../brain/resources/requirements-traceability.md), ADR-0004 | Done |
+| SE-2 | Architecture and design documents with UML and ER diagrams | - | - | - | - | [sqlite-wal-and-write-locking](../brain/resources/sqlite-wal-and-write-locking.md), ADR-0001 to ADR-0005 | Done (`docs/DESIGN.md`) |
+| SE-4 | Development plan and task breakdown | - | - | - | - | [stage-3-review](../brain/projects/stage-3-review.md) | Done (`docs/DEV_PLAN.md`) |
+| TQ-7 | Skill evaluations recorded before each stage | - | - | `docs/TESTING.md` (E-3) | SK-1, SK-2, SK-3 | [stage-3-review](../brain/projects/stage-3-review.md) | Done |
+| TQ-8 | Defect log with a regression test per defect | - | #51, #52 | `docs/DEFECT_LOG.md`, `backend/test/review-fixes.test.js`, `frontend/src/pages/admin/AdminLayout.test.jsx` | - | [stage-3-review](../brain/projects/stage-3-review.md) | Done |
 
 ## Agent skills (SK)
 
 | Skill | Requirement | Issue | Files | Test | Brain notes |
 | --- | --- | --- | --- | --- | --- |
-| SK-1 simulate-transfer | Two wallets, idempotent transfer, two concurrent transfers, reconciliation, summary | #13 | `.claude/skills/simulate-transfer/SKILL.md`, `backend/scripts/simulate-transfer.js` | `backend/test/simulate.test.js` | [idempotency-keys](../brain/resources/idempotency-keys.md), [testing-concurrent-transfers](../brain/resources/testing-concurrent-transfers.md) |
-| SK-2 local-check | Build, tests, start server, one read-only call, PASS or FAIL | #18 | `.claude/skills/local-check/SKILL.md`, `scripts/local-check.mjs` | run by hand, and the steps are the CI steps | [testing-concurrent-transfers](../brain/resources/testing-concurrent-transfers.md) |
+| SK-1 simulate-transfer | Two wallets, idempotent transfer, two concurrent transfers, reconciliation, summary | #18 | `.claude/skills/simulate-transfer/SKILL.md`, `backend/scripts/simulate-transfer.js` | `backend/test/simulate.test.js` | [idempotency-keys](../brain/resources/idempotency-keys.md), [testing-concurrent-transfers](../brain/resources/testing-concurrent-transfers.md) |
+| SK-2 local-check | Build, tests, start server, one read-only call, PASS or FAIL | #13 | `.claude/skills/local-check/SKILL.md`, `scripts/local-check.mjs` | run by hand, and the steps are the CI steps | [testing-concurrent-transfers](../brain/resources/testing-concurrent-transfers.md) |
 | SK-3 brain-ingest, brain-refine, brain-query | Maintain the second brain, every skill cites a note | #26 | `.claude/skills/brain-ingest/`, `.claude/skills/brain-refine/`, `.claude/skills/brain-query/` | `node scripts/check-skills.mjs` in CI | [requirements-traceability](../brain/resources/requirements-traceability.md) |

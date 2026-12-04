@@ -14,7 +14,7 @@ Entry point for the team's knowledge base. Notes are organised with PARA and lin
 
 - [[log]] records every ingest, refine and query run
 - [[note-template]] is the template for every new note
-- [[stage-1-review]] is what we learned in Stage 1
+- [[stage-1-review]], [[stage-2-review]], [[stage-3-review]] and [[stage-4-review]] are the stage review notes
 - [[requirements-traceability]] explains how requirements link to issues, PRs and tests
 
 ## All notes
@@ -24,6 +24,9 @@ Entry point for the team's knowledge base. Notes are organised with PARA and lin
 | Note | Type | Author | What it is |
 | --- | --- | --- | --- |
 | [[stage-1-review]] | review | Member 1 | Stage 1: what worked, what did not, what to change |
+| [[stage-2-review]] | review | Member 2 | Stage 2: design and backend implementation |
+| [[stage-3-review]] | review | Member 3 | Stage 3: frontend, testing, CI, skills and release |
+| [[stage-4-review]] | review | Member 4 | Stage 4: demo plan and final review (filled after the demo) |
 
 ### areas
 

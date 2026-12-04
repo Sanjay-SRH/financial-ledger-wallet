@@ -51,6 +51,7 @@ The next stage is implementation, where the same mistakes would cost more. The r
 - [[log]]
 - [[requirements-traceability]]
 - [[immutable-ledger-and-reversals]]
+- [[stage-2-review]] (next stage)
 
 ## Sources
 
