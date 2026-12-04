@@ -6,10 +6,10 @@ A digital wallet backend with a tamper-evident double-entry ledger, idempotent t
 
 | Member | Name | Roll number |
 | --- | --- | --- |
-| 1 | Sanjay Kumar Tamminani | IMT2024056 |
-| 2 | Kenche Siddharth | BT2024265 |
-| 3 | Attuluri Aakash | BT2024208 |
-| 4 | Vemulapalli Alekhya | BT2024150 |
+| 1 | Sanjay Kumar Tamminani (Member 1) | IMT2024056 |
+| 2 | Kenche Siddharth (Member 2) | BT2024265 |
+| 3 | Attuluri Aakash (Member 3) | BT2024208 |
+| 4 | Vemulapalli Alekhya (Member 4) | BT2024150 |
 
 ## Tech stack
 
