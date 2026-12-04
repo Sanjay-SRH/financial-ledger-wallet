@@ -306,9 +306,17 @@ test('another user who reuses a key cannot read the stored answer', async () => 
     const replay = await request('POST', '/transfers', body(alice, bob, 100), { headers: headersFor(bob.token, 'key-shared') });
     assert.equal(replay.status, 403);
     assert.equal(replay.body.error.code, 'FORBIDDEN');
-    const reuse = await request('POST', '/transfers', body(bob, alice, 50), { headers: headersFor(bob.token, 'key-shared') });
-    assert.equal(reuse.status, 409);
-    assert.ok(!JSON.stringify(reuse.body).includes(alice.wallet.account_number));
+    // Keys belong to one user: bob can use the same text for his own, different transfer.
+    const own = await request('POST', '/transfers', body(bob, alice, 50), { headers: headersFor(bob.token, 'key-shared') });
+    assert.equal(own.status, 201);
+    // ... and alice's key still returns alice's stored answer, not bob's.
+    const again = await request('POST', '/transfers', body(alice, bob, 100), { headers: headersFor(alice.token, 'key-shared') });
+    assert.equal(again.status, 201);
+    assert.notEqual(again.body.id, own.body.id);
+    // The same user reusing the key for a different request is still refused.
+    const conflict = await request('POST', '/transfers', body(bob, alice, 60), { headers: headersFor(bob.token, 'key-shared') });
+    assert.equal(conflict.status, 409);
+    assert.ok(!JSON.stringify(conflict.body).includes(alice.wallet.account_number));
   });
 });
 

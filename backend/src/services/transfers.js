@@ -54,7 +54,7 @@ function transferView(db, transactionId) {
 // Moves money from the sender's wallet to the receiver's wallet (FR-2, FR-3).
 // Everything happens in ONE transaction that takes the write lock first (BEGIN IMMEDIATE, ADR-0002):
 //   1. find the sender and check that it belongs to the logged-in user
-//   2. look up the idempotency key: same key and same request returns the stored answer,
+//   2. look up the idempotency key (each user has their own keys): same key and same request returns the stored answer,
 //      same key and a different request is a conflict (ADR-0001)
 //   3. check the business rules; any failure writes nothing, and no key is stored
 //   4. write the transaction, one DEBIT and one CREDIT entry, both balances, the two notifications
@@ -73,8 +73,8 @@ export function createTransfer(db, { userId, idempotencyKey, fromAccountNumber, 
     }
 
     const stored = db
-      .prepare('SELECT request_hash, response_code, response_body FROM idempotency_keys WHERE key = ?')
-      .get(idempotencyKey);
+      .prepare('SELECT request_hash, response_code, response_body FROM idempotency_keys WHERE user_id = ? AND key = ?')
+      .get(userId, idempotencyKey);
     if (stored) {
       if (stored.request_hash !== requestHash) {
         throw new HttpError(409, 'IDEMPOTENCY_KEY_REUSED', 'This Idempotency-Key was already used for a different request');
@@ -111,8 +111,8 @@ export function createTransfer(db, { userId, idempotencyKey, fromAccountNumber, 
     // Same transaction as the money, so a rolled-back transfer leaves no notification (FR-10.1)
     notifyTransferCompleted(db, { transferId: body.id, from, to, amountMinor });
     db.prepare(
-      "INSERT INTO idempotency_keys (key, request_hash, status, response_code, response_body) VALUES (?, ?, 'completed', 201, ?)",
-    ).run(idempotencyKey, requestHash, JSON.stringify(body));
+      "INSERT INTO idempotency_keys (user_id, key, request_hash, status, response_code, response_body) VALUES (?, ?, ?, 'completed', 201, ?)",
+    ).run(userId, idempotencyKey, requestHash, JSON.stringify(body));
     return { status: 201, body };
   });
 

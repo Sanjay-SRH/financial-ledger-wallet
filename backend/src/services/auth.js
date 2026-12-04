@@ -2,11 +2,15 @@ import crypto from 'node:crypto';
 import { HttpError } from '../http/errors.js';
 import { getDummyHash, hashPassword, verifyPassword } from '../auth/password.js';
 import { SYSTEM_EMAIL } from './system.js';
-import { write } from 'node:fs';
 
 export const LOGIN_REQUEST_TTL_MS = 2 * 60 * 1000; // FR-7.3: an unanswered request expires after 2 minutes
 export const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
-export const MAX_FAILED_LOGINS = 5; // NFR-11: rate limit, per account number typed
+// NFR-11: rate limit. Within the window, one client address may try one account number 5 times,
+// any account numbers 20 times, and an account number may be tried 50 times from all addresses.
+// A stranger who only knows an account number therefore cannot lock the owner out from the owner's address.
+export const MAX_FAILED_LOGINS = 5;
+export const MAX_FAILED_LOGINS_PER_IP = 20;
+export const MAX_FAILED_LOGINS_PER_ACCOUNT = 50;
 export const FAILED_LOGIN_WINDOW_MS = 10 * 60 * 1000;
 
 const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
@@ -39,14 +43,23 @@ export async function setPassword(db, userId, password) {
   if (result.changes === 0) throw new HttpError(404, 'USER_NOT_FOUND', 'No user with this id');
 }
 
-function assertNotRateLimited(db, accountNumber) {
-  const since = isoAt(Date.now() - FAILED_LOGIN_WINDOW_MS);
-  const { n } = db
-    .prepare("SELECT COUNT(*) AS n FROM audit_log WHERE event = 'LOGIN_FAILED' AND subject = ? AND created_at >= ?")
-    .get(accountNumber, since);
-  if (n >= MAX_FAILED_LOGINS) {
+// Checks the limits and writes this attempt down in the same synchronous step (no await in between),
+// so many parallel requests are counted one by one. A refused attempt is not counted again.
+// Returns the id of the attempt row, to be removed when the login succeeds.
+function reserveLoginAttempt(db, accountNumber, ip) {
+  const now = Date.now();
+  db.prepare('DELETE FROM login_attempts WHERE created_at < ?').run(isoAt(now - FAILED_LOGIN_WINDOW_MS));
+  const count = (where, ...args) => db.prepare(`SELECT COUNT(*) AS n FROM login_attempts WHERE ${where}`).get(...args).n;
+  if (
+    count('account_number = ? AND ip = ?', accountNumber, ip) >= MAX_FAILED_LOGINS ||
+    count('ip = ?', ip) >= MAX_FAILED_LOGINS_PER_IP ||
+    count('account_number = ?', accountNumber) >= MAX_FAILED_LOGINS_PER_ACCOUNT
+  ) {
     throw new HttpError(429, 'TOO_MANY_ATTEMPTS', 'Too many failed logins. Try again in a few minutes');
   }
+  return db
+    .prepare('INSERT INTO login_attempts (account_number, ip, created_at) VALUES (?, ?, ?)')
+    .run(accountNumber, ip, isoAt(now)).lastInsertRowid;
 }
 
 function startSession(db, userId) {
@@ -75,8 +88,8 @@ function expireIfStale(db, id) {
 
 // Checks account number and password. Returns either a session (2FA off) or a pending
 // login request (2FA on, FR-7.1). A wrong account number and a wrong password look the same.
-export async function login(db, { accountNumber, password }) {
-  assertNotRateLimited(db, accountNumber);
+export async function login(db, { accountNumber, password, ip = 'unknown' }) {
+  const attemptId = reserveLoginAttempt(db, accountNumber, ip);
 
   const user = db
     .prepare(
@@ -97,6 +110,8 @@ export async function login(db, { accountNumber, password }) {
     });
     throw new HttpError(401, 'INVALID_CREDENTIALS', 'Account number or password is incorrect');
   }
+  // The password was right, so this attempt does not count against the limit.
+  db.prepare('DELETE FROM login_attempts WHERE id = ?').run(attemptId);
 
   if (!user.two_factor_enabled) {
     const session = db.transaction(() => startSession(db, user.id)).immediate();

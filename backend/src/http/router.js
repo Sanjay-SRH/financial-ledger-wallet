@@ -67,7 +67,11 @@ export function createRouter() {
       if (!found) continue;
       const params = {};
       route.keys.forEach((key, i) => {
-        params[key] = decodeURIComponent(found[i + 1]);
+        try {
+          params[key] = decodeURIComponent(found[i + 1]);
+        } catch {
+          throw new HttpError(400, 'BAD_REQUEST', 'The address contains a broken % sequence');
+        }
       });
       return { route, params };
     }
@@ -76,7 +80,12 @@ export function createRouter() {
 
   async function handle(req, res) {
     try{
-      const url = new URL(req.url, 'http://localhost');
+      let url;
+      try {
+        url = new URL(req.url, 'http://localhost');
+      } catch {
+        throw new HttpError(400, 'BAD_REQUEST', 'The address is not valid');
+      }
       const matched = match(req.method, url.pathname);
       if (!matched) {
         throw new HttpError(404, 'NOT_FOUND', `No route for ${req.method} ${url.pathname}`);
@@ -87,9 +96,10 @@ export function createRouter() {
         query: url.searchParams,
         body,
         headers: req.headers,
+        ip: req.socket?.remoteAddress ?? 'unknown',
       });
       if (result.text !== undefined) {
-        sendText(res, result.status ?? 200, result.text, result.contentType ?? 'text/plain; charset=utf-g', result.headers);
+        sendText(res, result.status ?? 200, result.text, result.contentType ?? 'text/plain; charset=utf-8', result.headers);
       } else {
         sendJson(res, result.status ?? 200, result.body);
       }

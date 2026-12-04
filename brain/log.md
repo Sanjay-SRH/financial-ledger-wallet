@@ -26,3 +26,4 @@ Every ingest, refine and query run is recorded here, newest at the bottom.
 | 2026-12-03 | Sanjay Kumar | Queried notes while writing the agent skills simulate-transfer, local-check and the three brain skills (SK-1, SK-2, SK-3) | [[idempotency-keys]], [[testing-concurrent-transfers]], [[requirements-traceability]] |
 | 2026-12-03 | Siddharth | Queried notes while writing the user guide (FR-2, FR-6, FR-7, FR-8, FR-9, FR-10) | [[idempotency-keys]], [[session-management]], [[in-app-notifications]] |
 | 2026-12-03 | Aakash | Queried notes while closing the traceability matrix and preparing release v0.1.0 | [[requirements-traceability]], [[double-entry-bookkeeping]], [[integer-minor-units]] |
+| 2026-12-04 | Sanjay Kumar | Queried notes while fixing the review findings on login limits, idempotency key scope and mobile numbers | [[idempotency-keys]], [[session-management]], [[testing-concurrent-transfers]] |

@@ -39,7 +39,7 @@ A new wallet starts at zero. An administrator adds money to it (see part 3).
 ### Log in and log out
 
 1. Click **Log in**, type your account number and password.
-2. After 5 wrong passwords within 10 minutes, logins for that account number are refused for a few minutes.
+2. After 5 wrong passwords within 10 minutes from the same device or network, logins from there are refused for a few minutes. Someone else typing wrong passwords for your account number from another place does not lock you out.
 3. A session lasts 8 hours, then you are asked to log in again. **Log out** in the menu ends it at once.
 
 ### Dashboard
