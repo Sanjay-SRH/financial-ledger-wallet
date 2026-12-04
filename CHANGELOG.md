@@ -4,6 +4,14 @@ All notable changes to this project are recorded here. Format follows Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+- The login limit could be bypassed with parallel requests: attempts are now counted before the password is checked (NFR-11).
+- A stranger who knew an account number could lock the owner out: the limit is now per account number and client address, with an overall limit per address and per account number (NFR-11).
+- Idempotency keys were shared between users: each user now has their own keys (FR-2, ADR-0001, migration 004).
+- The same mobile number could be registered in different spellings (+91..., 91..., plain): one stored form is used (FR-6.3).
+- A broken % sequence in an address gave a 500 and a stack trace: it now gives 400. Text answers without a content type are now sent as utf-8.
+- The Security page showed an old two-factor state after an administrator turned it off: it now asks the server and shows the real state and the Turn on button.
+
 ## [0.1.0] - 2026-12-03
 
 First release. Every requirement in `docs/traceability.md` is done

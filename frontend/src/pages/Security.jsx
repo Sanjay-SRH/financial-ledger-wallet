@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { decideLoginRequest, getLoginRequests, setTwoFactor } from '../api/client.js';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { decideLoginRequest, getLoginRequests, getMe, setTwoFactor } from '../api/client.js';
 import { useAuth } from '../auth.jsx';
 import Alert from '../components/Alert.jsx';
 import { friendlyMessage } from '../lib/errors.js';
@@ -12,11 +12,23 @@ export default function Security({ pollMs = 5000 }) {
   const [requests, setRequests] = useState([]);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  // The saved copy of the user can be old: an administrator may have turned 2FA off in the meantime.
+  // So the page asks the server for the real state, and the refs let the poll use the latest user.
+  const userRef = useRef(user);
+  const setUserRef = useRef(setUser);
+  const changes = useRef(0); // counts own toggles, so an answer that was asked before a toggle is ignored
+  userRef.current = user;
+  setUserRef.current = setUser;
 
   const refresh = useCallback(async () => {
+    const asked = changes.current;
     try {
-      const body = await getLoginRequests(token);
+      const [body, me] = await Promise.all([getLoginRequests(token), getMe(token)]);
       setRequests(body.login_requests);
+      if (asked === changes.current && me.two_factor_enabled !== userRef.current.two_factor_enabled) {
+        setUserRef.current({ ...userRef.current, two_factor_enabled: me.two_factor_enabled });
+        setMessage(`Two-factor login was changed elsewhere, it is now ${me.two_factor_enabled ? 'on' : 'off'}.`);
+      }
     } catch (err) {
       if (!sessionEnded(err)) setError(friendlyMessage(err));
     }
@@ -34,6 +46,7 @@ export default function Security({ pollMs = 5000 }) {
     try {
       const enabled = !user.two_factor_enabled;
       await setTwoFactor(token, enabled);
+      changes.current += 1;
       setUser({ ...user, two_factor_enabled: enabled });
       setMessage(enabled ? 'Two-factor login is now on.' : 'Two-factor login is now off.');
     } catch (err) {

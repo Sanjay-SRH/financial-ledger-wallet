@@ -26,11 +26,12 @@ function publicUser(user) {
 
 export function registerAuthRoutes(router, db) {
   // FR-7.1. Without 2FA the answer is a session. With 2FA it is a PENDING login request.
-  router.add('POST', '/auth/login', async ({ body }) => {
+  router.add('POST', '/auth/login', async ({ body, ip }) => {
     const input = requireObject(body);
     const result = await login(db, {
       accountNumber: parseText(input, 'account_number', { max: 40 }),
       password: parsePassword(input),
+      ip,
     });
     if (result.kind === 'pending') {
       return {

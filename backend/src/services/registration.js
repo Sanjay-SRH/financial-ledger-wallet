@@ -2,6 +2,7 @@ import { HttpError } from '../http/errors.js';
 import { hashPassword } from '../auth/password.js';
 import { SYSTEM_EMAIL } from './system.js';
 import { createWallet } from './wallets.js';
+import { mobileSpellings } from '../http/account-input.js';
 
 // Creates a user and their first wallet in one transaction (FR-6.1), the password is
 // stored only as a hash (FR-6.2), email and mobile must be new (FR-6.3),
@@ -16,7 +17,10 @@ export async function registerUser(db, { name, email, mobile, password, currency
     if (email === SYSTEM_EMAIL || db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) {
       throw new HttpError(409, 'EMAIL_TAKEN', 'A user with this email already exists');
     }
-    if (db.prepare('SELECT 1 FROM users WHERE mobile = ?').get(mobile)) {
+    const spellings = mobileSpellings(mobile);
+    const marks = spellings.map(() => '?').join(', ');
+    // REPLACE removes a + that older rows may contain, so "+919876543210" is found as well
+    if (db.prepare(`SELECT 1 FROM users WHERE REPLACE(mobile, '+', '') IN (${marks})`).get(...spellings)) {
       throw new HttpError(409, 'MOBILE_TAKEN', 'A user with this mobile number already exists');
     }
     const userId = db

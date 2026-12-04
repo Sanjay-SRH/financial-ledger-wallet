@@ -28,7 +28,7 @@ test('migration creates the core tables', () => {
 
 test('running migrations twice applies nothing the second time', () => {
   const db = openDatabase(':memory:');
-  assert.deepEqual(migrate(db, MIGRATIONS_DIR), ['001_core.sql', '002_auth.sql', '003_registration.sql']);
+  assert.deepEqual(migrate(db, MIGRATIONS_DIR), ['001_core.sql', '002_auth.sql', '003_registration.sql', '004_security_fixes.sql']);
   assert.deepEqual(migrate(db, MIGRATIONS_DIR), []);
 });
 
@@ -129,7 +129,8 @@ test('reversal type and reverses_id must go together', () => {
 
 test('an idempotency key can be stored only once', () => {
   const db = createTestDb();
-  const insert = db.prepare('INSERT INTO idempotency_keys (key, request_hash) VALUES (?, ?)');
-  insert.run('key-1', 'hash-a');
-  assert.throws(() => insert.run('key-1', 'hash-b'), /UNIQUE|PRIMARY KEY/);
+  const insert = db.prepare('INSERT INTO idempotency_keys (user_id, key, request_hash) VALUES (?, ?, ?)');
+  insert.run(1, 'key-1', 'hash-a');
+  assert.throws(() => insert.run(1, 'key-1', 'hash-b'), /UNIQUE|PRIMARY KEY/);
+  insert.run(2, 'key-1', 'hash-a'); // another user may use the same key text
 });

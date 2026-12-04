@@ -22,7 +22,7 @@ The SRS requires: a missing `Idempotency-Key` header is rejected (FR-2.1); the k
    4. If not found, run the business checks (wallets exist, same currency, sender is not receiver, amount is a positive integer, enough balance). If a check fails, roll back and return the error. No key is stored, so a later retry is evaluated again (for example after the sender is funded).
    5. If all checks pass, write the transaction, the DEBIT and CREDIT entries, update both balances, and insert the key row with `status = 'completed'` and the response. Commit.
 4. The key row and the money movement commit together or not at all. Because the lookup happens after the write lock is taken, two simultaneous requests with the same key are processed one after the other, and the second one replays the first one's result.
-5. The key is the primary key of `idempotency_keys`. Clients should send a random UUID per logical transfer.
+5. The primary key of `idempotency_keys` is the pair (`user_id`, `key`), so every user has their own keys and one user's key can never block or reveal another user's transfer (changed in migration 004). Clients should send a random UUID per logical transfer.
 
 ## Alternatives considered
 

@@ -25,7 +25,7 @@ An idempotency key is a unique value the client sends with a request so the serv
 
 ## How it applies to our project
 
-- `POST /transfers` requires the header (FR-2.1). `idempotency_keys` stores `key`, `request_hash`, `status`, `response_code` and `response_body` (FR-2.2).
+- `POST /transfers` requires the header (FR-2.1). `idempotency_keys` stores `user_id`, `key`, `request_hash`, `status`, `response_code` and `response_body` (FR-2.2).
 - A repeat with the same body returns the stored response and moves no money (FR-2.3). A repeat with a different body returns 409 (FR-2.4).
 - Failed business checks (such as insufficient funds) change nothing, so no key is stored for them (FR-2.5).
 - Unit tests cover the hashing (TQ-1). Negative tests cover a reused key with a different payload and a missing key (TQ-4).

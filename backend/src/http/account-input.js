@@ -25,5 +25,14 @@ export function parseMobile(body, field = 'mobile') {
     if (!/^\+?[1-9]\d{9,14}$/.test(mobile)) {
         return fail(`${field} must be a valid number with 10 to 15 digits`);
     }
-    return mobile;
+    return canonicalMobile(mobile);
+}
+
+export function canonicalMobile(mobile) {
+    const digits = mobile.replace(/\D/g, '');
+    return digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
+}
+
+export function mobileSpellings(canonical) {
+    return canonical.length === 10 ? [canonical, `91${canonical}`] : [canonical];
 }

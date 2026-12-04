@@ -192,8 +192,12 @@ test('a registered user does not appear as the system user and keeps one wallet 
 });
 
 test('parseMobile removes spaces, dashes and brackets and checks the length', () => {
-  assert.equal(parseMobile({ mobile: '+91 98765-43210' }), '+919876543210');
   assert.equal(parseMobile({ mobile: '(987) 654 3210' }), '9876543210');
+  // one stored form: digits only, and an Indian +91 prefix is dropped (FR-6.3)
+  for (const spelling of ['+91 98765-43210', '+919876543210', '919876543210', '9876543210', '98765 43210']) {
+    assert.equal(parseMobile({ mobile: spelling }), '9876543210', spelling);
+  }
+  assert.equal(parseMobile({ mobile: '+1 415 555 2671' }), '14155552671');
   for (const mobile of ['', '123456789', '1'.repeat(16), '+0123456789', '98765x3210']) {
     assert.throws(() => parseMobile({ mobile }), (e) => e.status === 400, mobile);
   }
